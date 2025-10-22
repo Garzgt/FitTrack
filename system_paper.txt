@@ -1,0 +1,140 @@
+FitTrack – Gym Membership and Attendance Management System
+Project Business
+The FitTrack – Gym Membership and Attendance Management System is a digital solution designed to streamline and modernize the way gyms handle membership and attendance records. Traditional gym management often relies on manual methods such as logbooks, spreadsheets, or physical membership cards, which are prone to errors, inconsistencies, and time-consuming processes. FitTrack addresses these issues by providing an organized, automated platform where member information, payment history, and attendance can be securely recorded and monitored.
+
+The system functions as a service tool for both gym members and administrators. Members benefit from a simplified check-in and check-out process through a QR-based attendance tracking system, reducing delays and improving their overall experience. Administrators gain access to a centralized dashboard that allows them to manage member profiles, monitor active, expired, and pending memberships, and keep accurate payment records. By digitizing these processes, the system reduces manual workload and ensures data consistency.
+
+From a business standpoint, FitTrack provides gyms with valuable insights through automated report generation. Attendance trends, membership status, and payment histories can be analyzed, helping administrators make informed decisions about promotions, staffing, and resource allocation. This feature also enhances transparency and accountability in membership management, strengthening trust between the gym and its clients.
+
+Ultimately, FitTrack is designed to improve the efficiency and accuracy of gym operations. By reducing manual record-keeping, minimizing errors, and saving time for both staff and members, the system enhances customer satisfaction and allows gyms to focus more on service quality and member engagement. In the broader context, FitTrack positions itself as a reliable tool for fitness centers that aim to modernize their operations and remain competitive in a growing and technology-driven industry.
+
+Objectives
+The main objective of the FitTrack system is to provide a reliable, efficient, and user-friendly platform for managing gym memberships, attendance, and payment records. By digitizing these processes, the project seeks to eliminate the inefficiencies and errors often associated with manual record-keeping while improving accuracy and saving valuable time for both staff and members.
+
+The system is designed to:
+
+Record and manage member information such as personal details, membership plans, and payment history.
+Offer a QR-based check-in and check-out system that simplifies attendance tracking.
+Allow members to self-register, select a membership plan, and view their payment status.
+Enable administrators to confirm payments at the gym counter before activating memberships.
+Provide administrators with tools to efficiently manage membership statuses and payment histories, as well as generate reports that will help in analyzing attendance trends and financial records.
+Enhance the member experience by introducing a faster, more convenient, and more reliable attendance system.
+Limiting Conditions
+The FitTrack system is designed to provide a digital solution for recording and managing member information, tracking attendance, and monitoring membership and payment records. Its scope includes the development of features such as a secure database to store member details, membership plans, and payment history, as well as a QR-based check-in and check-out system to simplify attendance monitoring. The system will provide administrators with tools to manage active, expired, and pending memberships efficiently and generate reports on attendance, payments, and membership status to support better decision-making.
+
+However, the project is limited to addressing the digital management of memberships and attendance and does not cover aspects beyond software functionality. It will not handle physical processes such as monitoring actual gym usage, providing biometric security, or integrating with third-party payment gateways. Similarly, the system will not include mobile application development or advanced analytics features beyond the generation of standard reports. The responsibility of the project team is limited to designing, developing, and delivering a functional web-based application that fulfills the stated objectives.
+
+The successful completion of the project will be determined by the delivery of a working system that allows administrators to store and manage member information, track attendance through a QR-based check-in and check-out system, monitor membership statuses, and generate reports on attendance and payments. The client should expect that the system will provide secure and organized records, reliable monitoring of memberships, and user-friendly features that streamline gym operations. While the system cannot guarantee improvements in member participation or gym revenue, it will provide an efficient, accurate, and transparent platform that reduces manual workload and enhances overall management.
+
+System Roles and Features
+User Roles
+1. Administrator
+
+Manages all aspects of the system, including members, payments, plans, attendance, and reports.
+2. Member
+
+Registers, selects a plan, pays at the counter, and uses the QR code system for attendance.
+
+
+
+
+
+Admin Features and Sidebar
+
+Feature Explanations:
+
+Dashboard: Overview of gym stats, active/inactive memberships, today’s attendance, and alerts.
+Members: View, search, and edit all registered members; manage membership status.
+Payments: View and confirm pending payments; activate memberships after payment is received at the counter.
+Membership Plans: Create, edit, or remove membership plans (e.g., 1 month, 3 months, annual).
+Attendance Logs: View all attendance records (check-in/check-out times for all members).
+Reports: Generate and download reports on attendance, payments, and membership status.
+System Settings: Configure system preferences (e.g., change admin password, update gym info).
+Logout: Securely log out of the admin account.
+
+
+
+
+Member Features and Sidebar
+
+
+Feature Explanations:
+
+Dashboard: Quick summary of membership status, next payment due, and recent activity.
+My Profile: View and update personal information (name, contact, password, etc.).
+Membership Plan: See details of the current membership plan (type, duration, expiry date).
+Payment Status: Check if payment is pending or paid; view payment instructions or receipts.
+Attendance History: View past check-ins and check-outs, including dates and times.
+Scan QR for Attendance: Open the phone’s camera to scan the gym’s QR code for check-in or check-out.
+Logout: Securely log out of the account.
+
+
+
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) UNIQUE,
+    password_hash VARCHAR(255),
+    email VARCHAR(100) UNIQUE,
+    full_name VARCHAR(100),
+    phone VARCHAR(20),
+    address VARCHAR(255),
+    profile_picture BLOB,
+    role ENUM('admin', 'member') DEFAULT 'member',
+    status ENUM('active', 'inactive', 'pending') DEFAULT 'pending',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE membership_plans (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50),
+    description TEXT,
+    duration_days INT,
+    price DECIMAL(10,2),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE memberships (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    plan_id INT,
+    start_date DATE,
+    end_date DATE,
+    status ENUM('active', 'expired', 'pending') DEFAULT 'pending',
+    payment_status ENUM('pending', 'paid') DEFAULT 'pending',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (plan_id) REFERENCES membership_plans(id)
+);
+
+CREATE TABLE payments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    membership_id INT,
+    amount DECIMAL(10,2),
+    payment_date DATETIME,
+    payment_method VARCHAR(50),
+    status ENUM('pending', 'confirmed', 'cancelled') DEFAULT 'pending',
+    confirmed_by INT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (membership_id) REFERENCES memberships(id),
+    FOREIGN KEY (confirmed_by) REFERENCES users(id)
+);
+
+CREATE TABLE attendance (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    check_type ENUM('checkin', 'checkout'),
+    scan_time DATETIME,
+    qr_code_value VARCHAR(100),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+
+
+
+
