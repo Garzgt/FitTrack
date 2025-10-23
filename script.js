@@ -1,51 +1,56 @@
-document.addEventListener('DOMContentLoaded', function() {
-    const links = document.querySelectorAll('.nav-links .nav-link');
-    const mainContent = document.getElementById('main-content');
-
-    function loadSection(page, pushState = true) {
-        mainContent.classList.add('fade');
-        mainContent.innerHTML = '<div class="loading">Loading...</div>';
-        fetch('section/' + page + '.php')
-            .then(response => {
-                if (!response.ok) throw new Error('Section not found');
-                return response.text();
-            })
-            .then(html => {
-                mainContent.innerHTML = html;
-                mainContent.classList.remove('fade');
-                mainContent.setAttribute('tabindex', '-1');
-                mainContent.focus();
-                // Update active link
-                links.forEach(link => link.classList.remove('active'));
-                const activeLink = document.querySelector(`[data-page="${page}"]`);
-                if (activeLink) activeLink.classList.add('active');
-                // Update browser history
-                if (pushState) {
-                    history.pushState({page: page}, '', `#${page}`);
-                }
-            })
-            .catch(error => {
-                mainContent.innerHTML = `<div class="section"><h2>Not Found</h2><p>The section "${page}" could not be loaded.</p></div>`;
-                mainContent.classList.remove('fade');
-            });
+// Helper to load section via AJAX
+function loadSection(section) {
+    let sectionFile = '';
+    switch (section) {
+        case 'home': sectionFile = 'section/home.php'; break;
+        case 'features': sectionFile = 'section/features.php'; break;
+        case 'howitworks': sectionFile = 'section/howitworks.php'; break;
+        case 'pricing': sectionFile = 'section/pricing.php'; break;
+        case 'login': sectionFile = 'section/login.php'; break;
+        case 'aboutus': sectionFile = 'section/aboutus.php'; break; // Added aboutus
+        default: sectionFile = 'section/home.php';
     }
 
-    // Handle menu clicks
-    links.forEach(link => {
-        link.addEventListener('click', function(e) {
-            e.preventDefault();
-            const page = this.getAttribute('data-page');
-            loadSection(page);
+    fetch(sectionFile)
+        .then(response => response.text())
+        .then(html => {
+            document.getElementById('main-content').innerHTML = html;
         });
+}
+
+// Set active nav link (only for navbar)
+function setActiveNav(section) {
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('data-section') === section) {
+            link.classList.add('active');
+        }
+    });
+}
+
+// Initial load and event listeners
+document.addEventListener('DOMContentLoaded', function() {
+    loadSection('home');
+    setActiveNav('home');
+
+    // Event delegation for all [data-section] links/buttons
+    document.addEventListener('click', function(e) {
+        const target = e.target.closest('[data-section]');
+        if (target) {
+            e.preventDefault();
+            const section = target.getAttribute('data-section');
+            loadSection(section);
+            setActiveNav(section);
+        }
     });
 
-    // Handle browser back/forward
-    window.addEventListener('popstate', function(e) {
-        const page = (e.state && e.state.page) ? e.state.page : 'features';
-        loadSection(page, false);
-    });
-
-    // Load default or hash section on page load
-    const initialPage = window.location.hash ? window.location.hash.substring(1) : 'features';
-    loadSection(initialPage, false);
+    // Logo click as Home
+    const navHome = document.getElementById('nav-home');
+    if (navHome) {
+        navHome.addEventListener('click', function(e) {
+            e.preventDefault();
+            loadSection('home');
+            setActiveNav('home');
+        });
+    }
 });

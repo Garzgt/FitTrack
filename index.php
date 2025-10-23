@@ -1,39 +1,65 @@
+<?php
+include 'config/db.php'; // <-- Include your PDO connection here
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>FitTrack - Gym Management System</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Bootstrap 5 CSS -->
+    <title>FitTrack</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Bootstrap CSS CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Custom CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="section/css/home.css">
+    <link rel="stylesheet" href="section/css/features.css">
 </head>
-<body>
-    <!-- Header / Navigation Bar -->
-    <header>
-        <nav class="navbar custom-navbar">
-            <div class="logo d-flex align-items-center">
-                <img src="img/logo.png" alt="FitTrack Logo" class="logo-img me-2">
-                <span class="logo-text">FitTrack</span>
+<body class="bg-dark">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark py-3 fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand d-flex align-items-center" href="#" id="nav-home">
+                <img src="img/logo.png" alt="Logo" width="36" height="36" class="me-2">
+                <span class="fw-bold fs-4">FitTrack</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" data-section="home">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="features">Features</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="howitworks">How it Works</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="pricing">Pricing</a>
+                    </li>
+                     <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="aboutus">About us</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="login">Login</a>
+                    </li>
+                </ul>
             </div>
-            <ul class="nav-links nav">
-                <li class="nav-item"><a href="#" data-page="home" class="nav-link active">Home</a></li>
-                <li class="nav-item"><a href="#" data-page="features" class="nav-link active">Features</a></li>
-                <li class="nav-item"><a href="#" data-page="howitworks" class="nav-link">How it Works</a></li>
-                <li class="nav-item"><a href="#" data-page="pricing" class="nav-link">Pricing</a></li>
-                <li class="nav-item"><a href="#" data-page="login" class="nav-link">Login</a></li>
-            </ul>
-        </nav>
-    </header>
+        </div>
+    </nav>
 
-    <!-- Main Content Area -->
-    <main>
-        <div id="main-content" tabindex="-1"></div>
-    </main>
+    <!-- Main Content -->
+    <div id="main-content" class="container-fluid p-0">
+        <!-- Section content will be loaded here -->
+    </div>
 
-    <!-- Bootstrap JS (optional, for dropdowns etc.) -->
+    <!-- Bootstrap JS CDN -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
     <script src="script.js"></script>
+    <script src="section/script/home.js"></script>
+    <script src="section/script/features.js"></script>
 </body>
 </html>

@@ -1,81 +1,96 @@
-.home-section {
-    background: linear-gradient(135deg, #232733 60%, #181c23 100%);
-    border-radius: 18px;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.18);
-    margin-bottom: 2rem;
-    padding-bottom: 2rem;
-    padding-top: 100px;
+/* Hero Section */
+.fittrack-hero {
+    position: relative;
+    min-height: 55vh;
+    background: url('../../img/gym-bg.jpg') center center/cover no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top:80px; /* Ensures hero is below the fixed navbar */
 }
 
-.home-title {
-    color: #fff;
-    letter-spacing: 1px;
-    text-shadow: 0 2px 8px rgba(0,0,0,0.12);
+.fittrack-hero-overlay {
+    width: 100%;
+    min-height: 55vh;
+    background: rgba(24, 25, 28, 0.7);
+    display: flex;
+    align-items: center;
 }
 
-.brand-accent {
-    color: #ff7043;
-    letter-spacing: 2px;
+.fittrack-hero-content {
+    padding-top: 60px;
+    padding-bottom: 60px;
+    max-width: 700px;
 }
 
-.home-lead {
-    color: #cfd8dc;
-    font-size: 1.25rem;
-    margin-bottom: 2rem;
-}
-
-.home-cta {
-    background: #ff7043;
+.fittrack-btn-orange {
+    background: #ff7f50;
     border: none;
+}
+.fittrack-btn-orange:hover {
+    background: #ff6333;
+}
+.fittrack-btn-grey {
+    background: #33363a;
     color: #fff;
-    font-weight: 600;
-    padding: 0.75rem 2.2rem;
-    border-radius: 8px;
-    font-size: 1.15rem;
-    box-shadow: 0 2px 12px rgba(255,112,67,0.10);
-    transition: background 0.18s, box-shadow 0.18s;
+    border: none;
+}
+.fittrack-btn-grey:hover {
+    background: #44474b;
+    color: #fff;
 }
 
-.home-cta:hover, .home-cta:focus {
-    background: #ff5722;
-    color: #fff;
-    box-shadow: 0 4px 24px rgba(255,112,67,0.18);
+/* Features Section */
+.fittrack-features-section {
+    background: #292c31;
+    border-radius: 0 0 24px 24px;
+    margin-top: -30px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.15);
 }
 
-.home-hero-img {
+.feature-card {
+    background: #23252a;
     border-radius: 16px;
-    box-shadow: 0 4px 32px rgba(255,112,67,0.10);
-    background: #232733;
-    padding: 1.5rem;
-    margin-top: 1rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.10);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.feature-card:hover {
+    transform: translateY(-4px) scale(1.03);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+}
+.feature-icon i {
+    font-size: 2.2rem;
+    color: #ff7f50;
 }
 
-@media (max-width: 900px) {
-    .home-section {
-        padding: 2rem 1rem;
-    }
-    .home-title {
-        font-size: 2rem;
-    }
-    .home-hero-img {
-        max-width: 220px;
-        padding: 1rem;
+.row-texture-card {
+    background: #23252a;
+    border-radius: 12px;
+    margin-top: 10px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.10);
+    word-break: break-all;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 991.98px) {
+    .fittrack-hero {
+        margin-top: 100px; /* More space for mobile/tablet navbar */
     }
 }
 
-@media (max-width: 600px) {
-    .home-section {
+@media (max-width: 767.98px) {
+    .fittrack-hero-content {
+        padding-top: 30px;
+        padding-bottom: 30px;
+    }
+    .fittrack-hero {
+        min-height: 40vh;
+    }
+    .fittrack-hero-overlay {
+        min-height: 40vh;
+    }
+    .fittrack-features-section {
+        margin-top: 0;
         border-radius: 0;
-        padding: 1.2rem 0.5rem 1.2rem 0.5rem;
-    }
-    .home-title {
-        font-size: 1.3rem;
-    }
-    .home-lead {
-        font-size: 1rem;
-    }
-    .home-hero-img {
-        max-width: 120px;
-        padding: 0.5rem;
     }
 }
