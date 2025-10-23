@@ -1,0 +1,161 @@
+.ft-aboutus-section {
+    background: url('../../img/gym-bg.jpg') center center/cover no-repeat, #18191c;
+    position: relative;
+    padding: 60px 0 40px 0;
+    min-height: 80vh;
+}
+
+.ft-aboutus-section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(24, 25, 28, 0.92);
+    z-index: 0;
+}
+
+.ft-aboutus-section > .container {
+    position: relative;
+    z-index: 1;
+}
+
+.ft-aboutus-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    text-shadow: 0 2px 12px #000a;
+}
+
+.ft-aboutus-intro {
+    color: #ff7f50;
+    font-size: 1.15rem;
+    font-weight: 500;
+    margin-bottom: 40px;
+}
+
+.ft-member-card {
+    background: #23252a;
+    border-radius: 18px;
+    box-shadow: 0 0 18px 0 #ff7f50a0, 0 2px 12px rgba(0,0,0,0.10);
+    padding: 28px 12px 18px 12px;
+    color: #fff;
+    min-width: 180px;
+    max-width: 210px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+}
+
+.ft-member-card:hover {
+    transform: translateY(-6px) scale(1.04);
+    box-shadow: 0 0 32px 0 #ff7f50cc, 0 8px 32px rgba(0,0,0,0.18);
+}
+
+.ft-member-photo {
+    width: 80px;
+    height: 80px;
+    border-radius: 10%;
+    overflow: hidden;
+    margin-bottom: 14px;
+    border: 3px solid #ff7f50;
+    box-shadow: 0 0 12px #ff7f50a0;
+    background: #191b1f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ft-member-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ft-member-name {
+    font-size: 1.13rem;
+    font-weight: 600;
+    margin-bottom: 2px;
+    color: #fff;
+}
+
+.ft-member-role {
+    font-size: 0.98rem;
+    color: #ff7f50;
+    margin-bottom: 6px;
+    font-weight: 500;
+}
+
+.ft-member-quote {
+    font-size: 0.95rem;
+    color: #d1d1d1;
+    font-style: italic;
+    margin-bottom: 0;
+    margin-top: 4px;
+    min-height: 32px;
+}
+
+/* About FitTrack Section */
+.ft-aboutfittrack-section {
+    background: #23252a;
+    border-radius: 0 0 24px 24px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+    margin-top: -18px;
+    padding-bottom: 32px;
+}
+
+.ft-aboutfittrack-title {
+    color: #ff7f50;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+}
+
+.ft-aboutfittrack-desc {
+    color: #fff;
+    font-size: 1.08rem;
+    max-width: 700px;
+    margin: 0 auto;
+    line-height: 1.7;
+}
+
+/* Responsive */
+@media (max-width: 991.98px) {
+    .ft-member-card {
+        min-width: 160px;
+        max-width: 180px;
+        padding: 22px 8px 14px 8px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .ft-aboutus-title {
+        font-size: 2rem;
+    }
+    .ft-member-card {
+        min-width: 100%;
+        max-width: 320px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    .ft-aboutfittrack-title {
+        font-size: 1.15rem;
+    }
+    .ft-aboutfittrack-desc {
+        font-size: 0.98rem;
+    }
+}
+
+.ft-member-card {
+    opacity: 0;
+    transform: translateY(30px) scale(0.98);
+    transition: opacity 0.5s, transform 0.5s;
+}
+.ft-member-card.in-view {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}

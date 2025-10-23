@@ -29,6 +29,10 @@ function loadSection(section) {
             if (section === 'pricing' && typeof initPricingAnimation === 'function') {
                 initPricingAnimation();
             }
+
+            if (section === 'aboutus' && typeof initAboutUsAnimation === 'function') {
+                initAboutUsAnimation();
+            }
         });
 }
 
