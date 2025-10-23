@@ -17,6 +17,11 @@ header {
     background: #15171d;
     box-shadow: 0 2px 8px rgba(0,0,0,0.08);
     width: 100%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    /* Ensures header is above all content */
 }
 
 .custom-navbar {
@@ -97,6 +102,7 @@ header {
 main {
     width: 100%;
     padding: 2vw 0;
+    margin-top: 72px; /* Adjust this value to match your header height */
 }
 
 #main-content {
@@ -169,5 +175,8 @@ a:focus {
     }
     .section h1, .section h2 {
         font-size: 1.4rem;
+    }
+     main {
+        margin-top: 48px; /* Adjust if your header is smaller on mobile */
     }
 }

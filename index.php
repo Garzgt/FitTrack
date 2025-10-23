@@ -18,6 +18,7 @@
                 <span class="logo-text">FitTrack</span>
             </div>
             <ul class="nav-links nav">
+                <li class="nav-item"><a href="#" data-page="home" class="nav-link active">Home</a></li>
                 <li class="nav-item"><a href="#" data-page="features" class="nav-link active">Features</a></li>
                 <li class="nav-item"><a href="#" data-page="howitworks" class="nav-link">How it Works</a></li>
                 <li class="nav-item"><a href="#" data-page="pricing" class="nav-link">Pricing</a></li>
