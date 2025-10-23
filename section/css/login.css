@@ -1,0 +1,266 @@
+.ft-login-section {
+    background: url('../../img/gym-bg.jpg') center center/cover no-repeat, #18191c;
+    min-height: 100vh;
+    position: relative;
+    padding: 0;
+    padding-top: 60px;
+    overflow: hidden;
+}
+.ft-login-section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(25, 27, 31, 0.92);
+    z-index: 0;
+}
+.ft-login-section > .container {
+    position: relative;
+    z-index: 1;
+}
+
+/* Animated SVG background (subtle moving pattern) */
+.ft-login-bg-anim {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(120deg, rgba(255,127,80,0.04) 0px, rgba(255,127,80,0.04) 2px, transparent 2px, transparent 60px),
+                repeating-linear-gradient(60deg, rgba(255,127,80,0.04) 0px, rgba(255,127,80,0.04) 2px, transparent 2px, transparent 60px);
+    animation: bgMove 12s linear infinite;
+}
+@keyframes bgMove {
+    0% { background-position: 0 0, 0 0; }
+    100% { background-position: 60px 120px, 60px 120px; }
+}
+
+.ft-login-card {
+    background: #23252a;
+    border-radius: 18px;
+    box-shadow: 0 0 32px #ff7f50a0, 0 2px 12px rgba(0,0,0,0.10);
+    padding: 38px 32px 28px 32px;
+    min-width: 340px;
+    max-width: 400px;
+    width: 100%;
+    color: #fff;
+    margin: 40px 0;
+    position: relative;
+    z-index: 2;
+    animation: fadeInUp 0.7s;
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(40px);}
+    to { opacity: 1; transform: translateY(0);}
+}
+
+.ft-login-avatar {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: #191b1f;
+    margin: 0 auto 8px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 16px #ff7f50a0;
+}
+.ft-login-avatar img {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    border-radius: 50%;
+}
+
+.ft-login-welcome {
+    color: #fff;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+.ft-login-quote {
+    color: #d1d1d1;
+    font-size: 1.08rem;
+    font-style: italic;
+}
+
+.ft-login-btn {
+    background: #ff7f50;
+    color: #fff;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 28px;
+    font-size: 1.08rem;
+    box-shadow: 0 0 12px #ff7f50a0;
+    transition: background 0.2s, box-shadow 0.2s;
+}
+.ft-login-btn:hover {
+    background: #ff6333;
+    box-shadow: 0 0 24px #ff7f50cc;
+}
+
+.ft-login-forgot {
+    color: #ff7f50;
+    font-size: 0.98rem;
+    transition: color 0.2s;
+}
+.ft-login-forgot:hover {
+    color: #ff6333;
+    text-decoration: underline;
+}
+
+.ft-login-register-text {
+    color: #d1d1d1;
+    font-size: 1rem;
+}
+.ft-login-register-btn {
+    color: #ff7f50;
+    font-weight: 600;
+    font-size: 1rem;
+    text-decoration: underline;
+    border: none;
+    background: none;
+    padding: 0;
+}
+.ft-login-register-btn:hover {
+    color: #ff6333;
+}
+
+.ft-login-showpass {
+    position: absolute;
+    right: 12px;
+    top: 38px;
+    cursor: pointer;
+    color: #ff7f50;
+    font-size: 1.2rem;
+    z-index: 2;
+    user-select: none;
+}
+
+.form-control {
+    background: #191b1f;
+    color: #fff;
+    border: 1px solid #44474b;
+    border-radius: 8px;
+    font-size: 1rem;
+    padding: 10px 12px;
+    transition: border 0.2s, box-shadow 0.2s;
+    box-shadow: 0 0 0 0 #ff7f50;
+}
+.form-control:focus {
+    border: 1.5px solid #ff7f50;
+    background: #23252a;
+    color: #fff;
+    box-shadow: 0 0 8px #ff7f50a0;
+}
+
+/* Social Login Buttons */
+.ft-login-social {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+.ft-login-social-btn {
+    background: #191b1f;
+    color: #fff;
+    border: 1.5px solid #44474b;
+    border-radius: 8px;
+    padding: 7px 18px;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: background 0.2s, color 0.2s, border 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.ft-login-social-btn.ft-login-google:hover {
+    background: #fff;
+    color: #ea4335;
+    border-color: #ea4335;
+}
+.ft-login-social-btn.ft-login-facebook:hover {
+    background: #fff;
+    color: #1877f3;
+    border-color: #1877f3;
+}
+
+/* Progress Bar & Fun Fact */
+.ft-login-progressbar {
+    background: #191b1f;
+    border-radius: 8px;
+    height: 10px;
+    width: 100%;
+    margin: 0 auto 6px auto;
+    overflow: hidden;
+    box-shadow: 0 0 8px #ff7f50a0;
+}
+.ft-login-progress {
+    background: linear-gradient(90deg, #ff7f50 60%, #ff6333 100%);
+    height: 100%;
+    border-radius: 8px;
+    transition: width 0.7s;
+}
+.ft-login-funfact {
+    color: #ff7f50;
+    font-size: 0.98rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: center;
+}
+
+/* Register Modal */
+.ft-register-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0; top: 0; width: 100vw; height: 100vh;
+    background: rgba(24, 25, 28, 0.92);
+    align-items: center;
+    justify-content: center;
+}
+.ft-register-modal.active {
+    display: flex;
+}
+.ft-register-modal-content {
+    background: #23252a;
+    border-radius: 16px;
+    box-shadow: 0 0 32px #ff7f50a0;
+    padding: 32px 24px 24px 24px;
+    min-width: 320px;
+    max-width: 370px;
+    width: 100%;
+    position: relative;
+    color: #fff;
+    animation: fadeInUp 0.5s;
+}
+.ft-register-modal-close {
+    position: absolute;
+    top: 12px; right: 18px;
+    font-size: 1.6rem;
+    color: #ff7f50;
+    cursor: pointer;
+    font-weight: 700;
+    z-index: 2;
+}
+
+/* Responsive */
+@media (max-width: 767.98px) {
+    .ft-login-card, .ft-register-modal-content {
+        min-width: 100%;
+        max-width: 100%;
+        padding: 22px 8vw 18px 8vw;
+    }
+    .ft-login-title {
+        font-size: 1.4rem;
+    }
+    .ft-login-avatar {
+        width: 54px;
+        height: 54px;
+    }
+    .ft-login-avatar img {
+        width: 44px;
+        height: 44px;
+    }
+}

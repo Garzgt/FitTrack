@@ -33,6 +33,9 @@ function loadSection(section) {
             if (section === 'aboutus' && typeof initAboutUsAnimation === 'function') {
                 initAboutUsAnimation();
             }
+            if (section === 'login' && typeof initLoginScripts === 'function') {
+    initLoginScripts();
+}
         });
 }
 

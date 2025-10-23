@@ -16,7 +16,8 @@ include 'config/db.php'; // <-- Include your PDO connection here
     <link rel="stylesheet" href="section/css/features.css">
     <link rel="stylesheet" href="section/css/howitworks.css">
     <link rel="stylesheet" href="section/css/pricing.css">
-     <link rel="stylesheet" href="section/css/aboutus.css">
+    <link rel="stylesheet" href="section/css/aboutus.css">
+    <link rel="stylesheet" href="section/css/login.css">
 </head>
 
 <body class="bg-dark">
@@ -69,6 +70,7 @@ include 'config/db.php'; // <-- Include your PDO connection here
     <script src="section/script/howitworks.js"></script>
     <script src="section/script/pricing.js"></script>
     <script src="section/script/aboutus.js"></script>
+    <script src="section/script/login.js"></script>
 </body>
 
 </html>
