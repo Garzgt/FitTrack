@@ -33,12 +33,6 @@
         </div>
         <button type="submit" class="btn ft-login-btn w-100 mb-2">Login</button>
 
-        <div class="ft-login-progressbar mb-2">
-          <div class="ft-login-progress" style="width: 80%"></div>
-        </div>
-        <div class="ft-login-funfact text-center mb-2">
-          <i class="bi bi-bar-chart-line"></i> 80% of FitTrack users check in 3x a week!
-        </div>
       </form>
       <div class="text-center mt-3">
         <span class="ft-login-register-text">Don't have an account?</span>
@@ -107,3 +101,15 @@
       </form>
     </div>
   </div>
+
+  <div class="ft-verify-modal" id="ft-verify-modal" style="display:none;">
+  <div class="ft-verify-modal-content">
+    <h4>Enter Confirmation Code</h4>
+    <p>We sent a code to your email. Please enter it below:</p>
+    <form id="ft-verify-form">
+      <input type="hidden" id="ft-verify-email" name="email">
+      <input type="text" class="form-control" id="ft-verify-code" name="code" placeholder="Enter code" required>
+      <button type="submit" class="btn ft-login-btn w-100 mt-3">Verify</button>
+    </form>
+  </div>
+</div>

@@ -97,6 +97,18 @@ document.addEventListener('DOMContentLoaded', function () {
             setActiveNav('home');
         });
     }
+
+
+        // Auto-close mobile navbar on nav-link click (Bootstrap 5)
+    document.querySelectorAll('.navbar-nav .nav-link').forEach(function(link) {
+        link.addEventListener('click', function() {
+            const navbarCollapse = document.querySelector('.navbar-collapse');
+            if (navbarCollapse && navbarCollapse.classList.contains('show')) {
+                const collapse = bootstrap.Collapse.getOrCreateInstance(navbarCollapse);
+                collapse.hide();
+            }
+        });
+    });
 });
 
 // Auto-login check (optional, for session/remember me)

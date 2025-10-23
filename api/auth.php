@@ -1,4 +1,8 @@
 <?php
+ini_set('display_errors', 0); // Don't show errors to the browser
+ini_set('log_errors', 1);     // Log errors to server log
+error_reporting(E_ALL);
+
 session_start();
 include '../config/db.php';
 
@@ -51,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $profile_picture = file_get_contents($tmpName);
     }
 
-    // Insert user
+    // Insert user (status 'pending')
     $hash = password_hash($password, PASSWORD_DEFAULT);
     $stmt = $conn->prepare("INSERT INTO users (username, email, password_hash, full_name, phone, address, profile_picture, role, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'member', 'pending')");
     $stmt->bindParam(1, $username);
@@ -70,7 +74,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     $stmt = $conn->prepare("INSERT INTO memberships (user_id, plan_id, status, payment_status) VALUES (?, ?, 'pending', 'pending')");
     $stmt->execute([$user_id, $plan_id]);
 
-    jsonResponse(true, 'Registration successful! Please wait for admin approval or proceed to login.');
+    // --- Email confirmation code logic ---
+    $code = rand(100000, 999999);
+    $stmt = $conn->prepare("INSERT INTO email_verifications (email, code) VALUES (?, ?)");
+    $stmt->execute([$email, $code]);
+
+    // --- SendGrid Email Sending ---
+    require_once __DIR__ . '/../vendor/autoload.php';
+    $emailConfig = require __DIR__ . '/../config/email.php';
+    $sendgridApiKey = $emailConfig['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'];
+    $sendgrid = new \SendGrid($sendgridApiKey);
+
+    $mail = new \SendGrid\Mail\Mail();
+    $mail->setFrom("no-reply@fittrack.com", "FitTrack");
+    $mail->setSubject("FitTrack - Email Confirmation Code");
+    $mail->addTo($email, $full_name);
+    $mail->addContent(
+        "text/plain",
+        "Hi {$full_name},\n\nYour FitTrack confirmation code is: {$code}\n\nEnter this code on the website to complete registration.\n\n– FitTrack Team"
+    );
+
+    try {
+        $response = $sendgrid->send($mail);
+        if ($response->statusCode() < 200 || $response->statusCode() >= 300) {
+            jsonResponse(false, 'Failed to send confirmation email. Please try again later.');
+        }
+    } catch (Exception $e) {
+        jsonResponse(false, 'Failed to send confirmation email. Please try again later.');
+    }
+
+    // Respond to frontend (do NOT activate user yet)
+    jsonResponse(true, 'Registration successful! Please check your email for the confirmation code.', [
+        'email' => $email
+    ]);
 }
 
 // LOGIN
@@ -91,7 +127,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         jsonResponse(false, 'Invalid username or password.');
     }
     if ($user['status'] !== 'active') {
-        jsonResponse(false, 'Account not active. Please contact the gym admin.');
+        jsonResponse(false, 'Account not active. Please check your email for the confirmation code or contact the gym admin.');
     }
 
     // Set session

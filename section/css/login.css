@@ -1,3 +1,4 @@
+/* --- Background and Section --- */
 .ft-login-section {
     background: url('../../img/gym-bg.jpg') center center/cover no-repeat, #18191c;
     min-height: 100vh;
@@ -18,7 +19,7 @@
     z-index: 1;
 }
 
-/* Animated SVG background (subtle moving pattern) */
+/* --- Animated SVG background --- */
 .ft-login-bg-anim {
     position: absolute;
     inset: 0;
@@ -33,6 +34,7 @@
     100% { background-position: 60px 120px, 60px 120px; }
 }
 
+/* --- Login Card --- */
 .ft-login-card {
     background: #23252a;
     border-radius: 18px;
@@ -47,12 +49,10 @@
     z-index: 2;
     animation: fadeInUp 0.7s;
 }
-
 @keyframes fadeInUp {
     from { opacity: 0; transform: translateY(40px);}
     to { opacity: 1; transform: translateY(0);}
 }
-
 .ft-login-avatar {
     width: 70px;
     height: 70px;
@@ -70,7 +70,6 @@
     object-fit: contain;
     border-radius: 50%;
 }
-
 .ft-login-welcome {
     color: #fff;
     font-size: 1.25rem;
@@ -82,7 +81,6 @@
     font-size: 1.08rem;
     font-style: italic;
 }
-
 .ft-login-btn {
     background: #ff7f50;
     color: #fff;
@@ -98,7 +96,6 @@
     background: #ff6333;
     box-shadow: 0 0 24px #ff7f50cc;
 }
-
 .ft-login-forgot {
     color: #ff7f50;
     font-size: 0.98rem;
@@ -108,7 +105,6 @@
     color: #ff6333;
     text-decoration: underline;
 }
-
 .ft-login-register-text {
     color: #d1d1d1;
     font-size: 1rem;
@@ -125,7 +121,6 @@
 .ft-login-register-btn:hover {
     color: #ff6333;
 }
-
 .ft-login-showpass {
     position: absolute;
     right: 12px;
@@ -136,7 +131,6 @@
     z-index: 2;
     user-select: none;
 }
-
 .form-control, .form-select {
     background: #191b1f;
     color: #fff;
@@ -154,33 +148,7 @@
     box-shadow: 0 0 8px #ff7f50a0;
 }
 
-/* Progress Bar & Fun Fact */
-.ft-login-progressbar {
-    background: #191b1f;
-    border-radius: 8px;
-    height: 10px;
-    width: 100%;
-    margin: 0 auto 6px auto;
-    overflow: hidden;
-    box-shadow: 0 0 8px #ff7f50a0;
-}
-.ft-login-progress {
-    background: linear-gradient(90deg, #ff7f50 60%, #ff6333 100%);
-    height: 100%;
-    border-radius: 8px;
-    transition: width 0.7s;
-}
-.ft-login-funfact {
-    color: #ff7f50;
-    font-size: 0.98rem;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    justify-content: center;
-}
-
-/* Register Modal */
+/* --- Register Modal --- */
 .ft-register-modal {
     display: none;
     position: fixed;
@@ -199,11 +167,12 @@
     box-shadow: 0 0 48px #ff7f50a0;
     padding: 40px 40px 32px 40px;
     min-width: 340px;
-    max-width: 600px;   /* Wider for two columns */
+    max-width: 600px;
     width: 100%;
     position: relative;
     color: #fff;
     animation: fadeInUp 0.5s;
+    margin: 40px auto;
 }
 .ft-register-modal-close {
     position: absolute;
@@ -214,8 +183,6 @@
     font-weight: 700;
     z-index: 2;
 }
-
-/* Make the register form fields more spaced and aligned */
 .ft-register-modal-content .row.g-3 {
     margin-bottom: 0;
 }
@@ -245,53 +212,62 @@
     box-shadow: 0 0 32px #ff7f50cc;
 }
 
+/* --- Custom File Upload --- */
+.custom-file-upload {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
 .custom-file-upload label[for="ft-register-profile"] {
-    display: inline-block;
+    display: block;
+    width: 100%;
     background: #ff7f50;
     color: #fff;
-    padding: 10px 18px;
+    padding: 12px 0;
     border-radius: 8px;
     cursor: pointer;
     font-weight: 600;
+    text-align: center;
+    font-size: 1rem;
+    margin-bottom: 6px;
     transition: background 0.2s;
-    margin-bottom: 0;
 }
 .custom-file-upload label[for="ft-register-profile"]:hover {
     background: #ff6333;
 }
-
-.custom-file-upload {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-#ft-register-profile-filename {
+.file-name-text {
     color: #aaa;
     font-size: 0.98rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 140px; /* Adjust as needed */
-    display: inline-block;
+    margin-left: 2px;
+    margin-top: 2px;
+    word-break: break-all;
+    max-width: 100%;
+    text-align: left;
 }
 
+/* --- SweetAlert2 always on top --- */
+.swal2-container {
+    z-index: 20000 !important;
+}
 
-/* Responsive */
+/* --- Responsive --- */
 @media (max-width: 991.98px) {
     .ft-register-modal-content {
         max-width: 98vw;
         padding: 24px 8vw 18px 8vw;
+        margin-top: 20px;
+        margin-bottom: 20px;
     }
 }
 @media (max-width: 767.98px) {
     .ft-register-modal {
-        align-items: flex-start; /* Modal starts at the top */
+        align-items: flex-start;
     }
     .ft-register-modal-content {
         width: 96vw;
         max-width: 96vw;
-        margin: 4vh auto 24px auto; /* top, left/right, bottom */
+        margin: 4vh auto 24px auto;
         border-radius: 12px;
         padding: 18px 4vw 18px 4vw;
         max-height: 92vh;
@@ -323,40 +299,4 @@
     .ft-register-modal-content .form-select {
         margin-bottom: 18px;
     }
-}
-
-.custom-file-upload {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-}
-
-.custom-file-upload label[for="ft-register-profile"] {
-    display: block;
-    width: 100%;
-    background: #ff7f50;
-    color: #fff;
-    padding: 12px 0;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: 600;
-    text-align: center;
-    font-size: 1rem;
-    margin-bottom: 6px;
-    transition: background 0.2s;
-}
-
-.custom-file-upload label[for="ft-register-profile"]:hover {
-    background: #ff6333;
-}
-
-.file-name-text {
-    color: #aaa;
-    font-size: 0.98rem;
-    margin-left: 2px;
-    margin-top: 2px;
-    word-break: break-all;
-    max-width: 100%;
-    text-align: left;
 }

@@ -179,10 +179,43 @@ document.addEventListener('submit', function (e) {
                     background: '#181818',
                     color: '#fff'
                 });
-                if (data.success) {
+                if (data.success && data.email) {
                     form.reset();
                     document.getElementById('ft-register-modal').classList.remove('active');
+                    // Show code modal
+                    document.getElementById('ft-verify-modal').style.display = 'flex';
+                    document.getElementById('ft-verify-email').value = data.email;
                 }
             });
+    }
+});
+
+// CONFIRMATION CODE FORM SUBMIT
+document.addEventListener('DOMContentLoaded', function () {
+    const verifyForm = document.getElementById('ft-verify-form');
+    if (verifyForm) {
+        verifyForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const email = document.getElementById('ft-verify-email').value;
+            const code = document.getElementById('ft-verify-code').value;
+            fetch('api/verify_code.php', {
+                method: 'POST',
+                body: new URLSearchParams({ email, code })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    Swal.fire({
+                        icon: data.success ? 'success' : 'error',
+                        title: data.success ? 'Success' : 'Error',
+                        text: data.message,
+                        confirmButtonColor: '#ff6600',
+                        background: '#181818',
+                        color: '#fff'
+                    });
+                    if (data.success) {
+                        document.getElementById('ft-verify-modal').style.display = 'none';
+                    }
+                });
+        });
     }
 });
