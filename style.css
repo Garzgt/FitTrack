@@ -57,3 +57,30 @@ body {
         padding-top: 100px; /* Slightly more for mobile if needed */
     }
 }
+
+/* SweetAlert2 custom styles for FitTrack */
+.swal2-popup {
+    font-family: 'Montserrat', 'Arial', sans-serif;
+    background: #181818 !important; /* Dark background */
+    color: #fff !important;         /* White text */
+}
+
+.swal2-title {
+    color: #ff6600 !important;      /* FitTrack orange title */
+}
+
+.swal2-confirm {
+    background-color: #ff6600 !important; /* Orange button */
+    color: #fff !important;
+    border: none !important;
+    box-shadow: 0 0 10px #ff6600aa;
+    font-weight: bold;
+}
+
+.swal2-styled:focus {
+    box-shadow: 0 0 0 2px #ff6600 !important;
+}
+
+.swal2-container {
+    z-index: 20000 !important;
+}

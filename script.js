@@ -33,9 +33,32 @@ function loadSection(section) {
             if (section === 'aboutus' && typeof initAboutUsAnimation === 'function') {
                 initAboutUsAnimation();
             }
+
+            // Login section: initialize scripts and load plans dropdown
             if (section === 'login' && typeof initLoginScripts === 'function') {
-    initLoginScripts();
+                initLoginScripts();
+                loadPlansDropdown(); // <-- Ensures dropdown is filled after AJAX load
+            }
+        });
 }
+
+// Function to load membership plans into the register dropdown
+function loadPlansDropdown() {
+    fetch('api/get_plans.php')
+        .then(res => res.json())
+        .then(data => {
+            if (data.success && Array.isArray(data.plans)) {
+                const select = document.getElementById('ft-register-plan');
+                if (select) {
+                    select.innerHTML = '<option value="">Select a plan...</option>'; // Reset options
+                    data.plans.forEach(plan => {
+                        const opt = document.createElement('option');
+                        opt.value = plan.id;
+                        opt.textContent = `${plan.name} - ₱${plan.price} (${plan.duration_days} days)`;
+                        select.appendChild(opt);
+                    });
+                }
+            }
         });
 }
 
@@ -73,5 +96,22 @@ document.addEventListener('DOMContentLoaded', function () {
             loadSection('home');
             setActiveNav('home');
         });
+    }
+});
+
+// Auto-login check (optional, for session/remember me)
+fetch('api/auth.php', {
+    method: 'POST',
+    body: new URLSearchParams({ action: 'autologin' })
+})
+.then(res => res.json())
+.then(data => {
+    if (data.success) {
+        if (data.role === 'admin') {
+            window.location.href = 'admin/index_admin.php';
+        } else if (data.role === 'member') {
+            window.location.href = 'member/index_member.php';
+        }
+        // You can add more roles if needed
     }
 });

@@ -25,7 +25,7 @@
 
 <div class="fittrack-features-section">
     <div class="container py-5">
-        <h3 class="text-white mb-4">Feature Cards</h3>
+        <h3 class="text-white mb-4">Why you should choose us?</h3>
         <div class="row g-4">
             <div class="col-12 col-sm-6 col-lg-3">
                 <div class="feature-card text-center p-4 h-100">

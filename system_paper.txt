@@ -79,6 +79,7 @@ CREATE TABLE users (
     phone VARCHAR(20),
     address VARCHAR(255),
     profile_picture BLOB,
+    remember_token VARCHAR(255) DEFAULT NULL,
     role ENUM('admin', 'member') DEFAULT 'member',
     status ENUM('active', 'inactive', 'pending') DEFAULT 'pending',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
