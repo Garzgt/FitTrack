@@ -3,6 +3,7 @@ include 'config/db.php'; // <-- Include your PDO connection here
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <title>FitTrack</title>
@@ -13,7 +14,11 @@ include 'config/db.php'; // <-- Include your PDO connection here
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="section/css/home.css">
     <link rel="stylesheet" href="section/css/features.css">
+    <link rel="stylesheet" href="section/css/howitworks.css">
+    <link rel="stylesheet" href="section/css/pricing.css">
+     <link rel="stylesheet" href="section/css/aboutus.css">
 </head>
+
 <body class="bg-dark">
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark py-3 fixed-top">
@@ -39,7 +44,7 @@ include 'config/db.php'; // <-- Include your PDO connection here
                     <li class="nav-item">
                         <a class="nav-link" href="#" data-section="pricing">Pricing</a>
                     </li>
-                     <li class="nav-item">
+                    <li class="nav-item">
                         <a class="nav-link" href="#" data-section="aboutus">About us</a>
                     </li>
                     <li class="nav-item">
@@ -57,9 +62,13 @@ include 'config/db.php'; // <-- Include your PDO connection here
 
     <!-- Bootstrap JS CDN -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    
+
     <script src="script.js"></script>
     <script src="section/script/home.js"></script>
     <script src="section/script/features.js"></script>
+    <script src="section/script/howitworks.js"></script>
+    <script src="section/script/pricing.js"></script>
+    <script src="section/script/aboutus.js"></script>
 </body>
+
 </html>

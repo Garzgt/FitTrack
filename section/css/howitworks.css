@@ -1,0 +1,210 @@
+.ft-howitworks-section {
+    min-height: 100vh;
+    background: #191b1f;
+    position: relative;
+    padding: 60px 0 40px 0;
+    background-image: url('../../img/features-bg.jpg'), 
+        repeating-linear-gradient(120deg, rgba(255,127,80,0.03) 0px, rgba(255,127,80,0.03) 2px, transparent 2px, transparent 60px),
+        repeating-linear-gradient(60deg, rgba(255,127,80,0.03) 0px, rgba(255,127,80,0.03) 2px, transparent 2px, transparent 60px);
+    background-size: cover, 70px 120px, 70px 120px;
+    background-position: center, center, center;
+}
+
+.ft-howitworks-section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(25, 27, 31, 0.92);
+    z-index: 0;
+}
+
+.ft-howitworks-section > .container {
+    position: relative;
+    z-index: 1;
+}
+
+.ft-howitworks-title {
+    font-size: 2.8rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #fff;
+    margin-bottom: 48px;
+    text-shadow: 0 2px 12px #000a;
+}
+
+.ft-timeline {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    max-width: 900px; /* was 1100px */
+    margin: 0 auto;
+    width: 100%;
+    background: none;
+}
+
+.ft-timeline-step {
+    display: flex;
+    align-items: flex-start;
+    width: 100%;
+    position: relative;
+    min-height: 140px;
+    margin-bottom: 24px;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s, transform 0.7s;
+}
+.ft-timeline-step.in-view {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.ft-timeline-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    min-width: 110px;
+    z-index: 2;
+}
+
+.ft-timeline-circle {
+    width: 70px;
+    height: 70px;
+    background: #191b1f;
+    border: 3px solid #ff7f50;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 24px #ff7f50a0;
+    position: relative;
+    margin-bottom: 0;
+    transition: box-shadow 0.3s;
+}
+.ft-timeline-circle:hover {
+    box-shadow: 0 0 36px #ff7f50cc, 0 0 0 6px #ff7f5022;
+}
+
+.ft-timeline-number {
+    color: #ff7f50;
+    font-size: 1.6rem;
+    font-weight: 700;
+    position: absolute;
+    left: -38px;
+    top: 50%;
+    transform: translateY(-50%);
+    text-shadow: 0 0 8px #ff7f50a0;
+}
+
+.ft-timeline-icon {
+    color: #ff7f50;
+    font-size: 2rem;
+    z-index: 2;
+    text-shadow: 0 0 12px #ff7f50cc;
+    margin-top: 8px;
+}
+
+.ft-timeline-connector {
+    width: 4px;
+    height: 60px;
+    background: linear-gradient(to bottom, #ff7f50 60%, transparent 100%);
+    margin: 0 auto;
+}
+
+.ft-timeline-content {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    margin-left: 16px; /* was 32px */
+    min-width: 0;
+    justify-content: center;
+}
+
+.ft-timeline-card {
+    background: #23252a;
+    border-radius: 14px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.18);
+    padding: 28px 38px;
+    width: 100%;
+    max-width: 600px;   /* was 700px */
+    min-width: 400px;   /* was 700px */
+    color: #fff;
+    margin-bottom: 18px;
+    margin-top: 8px;
+    text-align: left;
+    position: relative;
+    z-index: 1;
+    font-size: 1.08rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.ft-timeline-card-title {
+    font-size: 1.22rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #fff;
+}
+
+.ft-timeline-card-desc {
+    font-size: 1.04rem;
+    color: #d1d1d1;
+    line-height: 1.6;
+}
+
+@media (max-width: 1199.98px) {
+    .ft-timeline {
+        max-width: 100%;
+    }
+    .ft-timeline-content {
+        margin-left: 18px;
+    }
+    .ft-timeline-card {
+        min-width: 0;
+        max-width: 100%;
+        padding: 22px 18px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .ft-howitworks-title {
+        font-size: 2rem;
+        margin-bottom: 24px;
+    }
+    .ft-timeline {
+        max-width: 100%;
+    }
+    .ft-timeline-step {
+        flex-direction: column;
+        align-items: flex-start;
+        min-height: 0;
+    }
+    .ft-timeline-content {
+        margin-left: 0;
+        margin-top: 10px;
+        width: 100%;
+    }
+    .ft-timeline-card {
+        max-width: 100%;
+        min-width: 0;
+        padding: 16px 10px;
+    }
+    .ft-timeline-number {
+        left: -18px;
+        font-size: 1.2rem;
+    }
+    .ft-timeline-circle {
+        width: 52px;
+        height: 52px;
+    }
+    .ft-timeline-icon {
+        font-size: 1.3rem;
+        margin-top: 4px;
+    }
+    .ft-timeline-connector {
+        height: 40px;
+    }
+}

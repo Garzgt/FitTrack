@@ -85,6 +85,7 @@
     }
     .fittrack-hero {
         min-height: 40vh;
+        margin-top: 80px;
     }
     .fittrack-hero-overlay {
         min-height: 40vh;
@@ -93,4 +94,39 @@
         margin-top: 0;
         border-radius: 0;
     }
+     .fittrack-hero-logo {
+        display: none !important;
+    }
 }
+
+/* Animation Keyframes */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Hero Section Animation */
+.fittrack-hero,
+.fittrack-hero-overlay,
+.fittrack-hero-content {
+    opacity: 0;
+    animation: fadeInUp 1s ease 0.1s forwards;
+}
+
+/* Feature Cards Animation */
+.feature-card {
+    opacity: 0;
+    animation: fadeInUp 0.8s ease forwards;
+}
+
+/* Staggered animation for feature cards */
+.feature-card:nth-child(1) { animation-delay: 0.2s; }
+.feature-card:nth-child(2) { animation-delay: 0.4s; }
+.feature-card:nth-child(3) { animation-delay: 0.6s; }
+.feature-card:nth-child(4) { animation-delay: 0.8s; }
