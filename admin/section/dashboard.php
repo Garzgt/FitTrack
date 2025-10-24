@@ -52,7 +52,7 @@ for ($i = 6; $i >= 0; $i--) {
 }
 ?>
 <link rel="stylesheet" href="section/style/dashboard.css">
-<div class="dashboard-container">
+<div class="dashboard-container  px-4 px-md-5">
     <div class="row g-3 mb-4">
         <div class="col-6 col-md-3">
             <div class="stat-card stat-green">

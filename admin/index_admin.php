@@ -20,6 +20,7 @@
     <!-- Custom Admin CSS -->
     <link rel="stylesheet" href="index_admin.css">
     <link rel="stylesheet" href="section/style/dashboard.css">
+    <link rel="stylesheet" href="section/style/members.css">
 </head>
 <body>
     <!-- Navbar/Header -->
@@ -76,7 +77,7 @@
     <!-- Admin AJAX JS -->
     <script src="index_admin.js"></script>
     <script src="section/script/dashboard.js"></script>
-    
+    <script src="section/script/members.js"></script>
 
 </body>
 </html>

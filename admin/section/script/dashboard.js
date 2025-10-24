@@ -1,7 +1,7 @@
 function renderAttendanceTrend() {
     const ctx = document.getElementById('attendanceTrendChart');
     if (!ctx) {
-        console.error('Chart canvas not found!');
+      
         return;
     }
 
@@ -59,7 +59,7 @@ function renderAttendanceTrend() {
                 }
             }
         });
-        console.log('Chart rendered successfully!');
+
     } catch (err) {
         console.error('Chart.js error:', err);
     }
