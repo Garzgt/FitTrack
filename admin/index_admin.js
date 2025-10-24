@@ -2,26 +2,46 @@
 function loadAdminSection(section) {
     let sectionFile = '';
     switch (section) {
-        case 'dashboard': sectionFile = 'sections/dashboard.php'; break;
-        case 'members': sectionFile = 'sections/members.php'; break;
-        case 'payments': sectionFile = 'sections/payments.php'; break;
-        case 'plans': sectionFile = 'sections/plans.php'; break;
-        case 'attendance': sectionFile = 'sections/attendance.php'; break;
-        case 'reports': sectionFile = 'sections/reports.php'; break;
-        case 'settings': sectionFile = 'sections/settings.php'; break;
-        default: sectionFile = 'sections/dashboard.php';
+        case 'dashboard': sectionFile = 'section/dashboard.php'; break;
+        case 'members': sectionFile = 'section/members.php'; break;
+        case 'payments': sectionFile = 'section/payments.php'; break;
+        case 'plans': sectionFile = 'section/plans.php'; break;
+        case 'attendance': sectionFile = 'section/attendance.php'; break;
+        case 'reports': sectionFile = 'section/reports.php'; break;
+        case 'settings': sectionFile = 'section/settings.php'; break;
+        default: sectionFile = 'section/dashboard.php';
     }
 
-    fetch('admin/' + sectionFile)
+    fetch(sectionFile)
         .then(response => response.text())
         .then(html => {
             document.getElementById('admin-main-content').innerHTML = html;
+
+            // Dynamically load dashboard.js only for dashboard section
+            if (section === 'dashboard') {
+                // Remove old script if exists
+                const oldScript = document.getElementById('dashboard-js');
+                if (oldScript) oldScript.remove();
+
+                // Get the data from the hidden div
+                const trendDiv = document.getElementById('trend-data');
+                if (trendDiv) {
+                    window.dashboardTrendData = JSON.parse(trendDiv.getAttribute('data-values'));
+                    window.dashboardTrendLabels = JSON.parse(trendDiv.getAttribute('data-labels'));
+                }
+
+                // Now load the dashboard.js script
+                const script = document.createElement('script');
+                script.src = 'section/script/dashboard.js';
+                script.id = 'dashboard-js';
+                document.body.appendChild(script);
+            }
         });
 }
 
 // Set active nav link
 function setActiveAdminNav(section) {
-    document.querySelectorAll('.admin-sidebar-nav .nav-link').forEach(link => {
+    document.querySelectorAll('.nav-link').forEach(link => {
         link.classList.remove('active');
         if (link.getAttribute('data-section') === section) {
             link.classList.add('active');
@@ -34,40 +54,61 @@ document.addEventListener('DOMContentLoaded', function () {
     loadAdminSection('dashboard');
     setActiveAdminNav('dashboard');
 
-    // Sidebar nav click
-    document.querySelectorAll('.admin-sidebar-nav .nav-link[data-section]').forEach(link => {
-        link.addEventListener('click', function (e) {
+    // Event delegation for all [data-section] links/buttons
+    document.addEventListener('click', function (e) {
+        const target = e.target.closest('[data-section]');
+        if (target) {
             e.preventDefault();
-            const section = this.getAttribute('data-section');
+            const section = target.getAttribute('data-section');
             loadAdminSection(section);
             setActiveAdminNav(section);
 
-            // Close sidebar on mobile
-            const sidebar = document.getElementById('adminSidebar');
-            if (window.innerWidth < 992 && sidebar.classList.contains('show')) {
-                const offcanvas = bootstrap.Offcanvas.getOrCreateInstance(sidebar);
-                offcanvas.hide();
+            // Auto-close mobile navbar on nav-link click (Bootstrap 5)
+            const navbarCollapse = document.querySelector('.navbar-collapse');
+            if (navbarCollapse && navbarCollapse.classList.contains('show')) {
+                const collapse = bootstrap.Collapse.getOrCreateInstance(navbarCollapse);
+                collapse.hide();
             }
-        });
+        }
     });
 
-    // Logo click = dashboard
-    document.getElementById('admin-nav-home').addEventListener('click', function (e) {
-        e.preventDefault();
-        loadAdminSection('dashboard');
-        setActiveAdminNav('dashboard');
-    });
-
-    // Logout
-    document.getElementById('admin-logout').addEventListener('click', function (e) {
-        e.preventDefault();
-        fetch('api/auth.php', {
-            method: 'POST',
-            body: new URLSearchParams({ action: 'logout' })
-        })
-        .then(res => res.json())
-        .then(data => {
-            window.location.href = '../index.php';
+    // Logo click as Home
+    const navHome = document.getElementById('admin-nav-home');
+    if (navHome) {
+        navHome.addEventListener('click', function (e) {
+            e.preventDefault();
+            loadAdminSection('dashboard');
+            setActiveAdminNav('dashboard');
         });
-    });
+    }
+
+    // Logout with SweetAlert2 confirmation
+    const logoutBtn = document.getElementById('admin-logout');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            Swal.fire({
+                title: 'Logout?',
+                text: "Are you sure you want to log out?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ff7f50',
+                cancelButtonColor: '#23252a',
+                confirmButtonText: 'Yes, logout',
+                background: '#18191c',
+                color: '#fff'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    fetch('../api/auth.php', {
+                        method: 'POST',
+                        body: new URLSearchParams({ action: 'logout' })
+                    })
+                        .then(res => res.json())
+                        .then(data => {
+                            window.location.href = '../index.php';
+                        });
+                }
+            });
+        });
+    }
 });
