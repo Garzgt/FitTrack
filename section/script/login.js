@@ -66,6 +66,37 @@ function initLoginScripts() {
             regModal.classList.remove('active');
         }
     });
+
+    // Confirmation code form submit (attach after modal is in DOM)
+    const verifyForm = document.getElementById('ft-verify-form');
+    if (verifyForm) {
+        verifyForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const email = document.getElementById('ft-verify-email').value;
+            const code = document.getElementById('ft-verify-code').value;
+            fetch('api/verify_code.php', {
+                method: 'POST',
+                body: new URLSearchParams({ email, code })
+            })
+            .then(res => res.json())
+            .then(data => {
+                Swal.fire({
+                    icon: data.success ? 'success' : 'error',
+                    title: data.success ? 'Success' : 'Error',
+                    text: data.message,
+                    confirmButtonColor: '#ff6600',
+                    background: '#181818',
+                    color: '#fff'
+                }).then(() => {
+                    if (data.success) {
+                        document.getElementById('ft-verify-modal').style.display = 'none';
+                        // Optionally reload or redirect
+                        // window.location.reload();
+                    }
+                });
+            });
+        });
+    }
 }
 
 // Load membership plans into the select dropdown (only if element exists)
@@ -169,24 +200,28 @@ document.addEventListener('submit', function (e) {
             method: 'POST',
             body: formData
         })
-            .then(res => res.json())
-            .then(data => {
-                Swal.fire({
-                    icon: data.success ? 'success' : 'error',
-                    title: data.success ? 'Success' : 'Error',
-                    text: data.message,
-                    confirmButtonColor: '#ff6600',
-                    background: '#181818',
-                    color: '#fff'
-                });
+        .then(res => res.json())
+        .then(data => {
+            Swal.fire({
+                icon: data.success ? 'success' : 'error',
+                title: data.success ? 'Success' : 'Error',
+                text: data.message,
+                confirmButtonColor: '#ff6600',
+                background: '#181818',
+                color: '#fff'
+            }).then(() => {
+                // Only show the verify modal here, do NOT reload!
                 if (data.success && data.email) {
                     form.reset();
                     document.getElementById('ft-register-modal').classList.remove('active');
-                    // Show code modal
+                    console.log('Showing verify modal for email:', data.email); // <-- Debug log
                     document.getElementById('ft-verify-modal').style.display = 'flex';
                     document.getElementById('ft-verify-email').value = data.email;
+                } else {
+                    console.log('Not showing verify modal. data:', data);
                 }
             });
+        });
     }
 });
 
@@ -202,20 +237,23 @@ document.addEventListener('DOMContentLoaded', function () {
                 method: 'POST',
                 body: new URLSearchParams({ email, code })
             })
-                .then(res => res.json())
-                .then(data => {
-                    Swal.fire({
-                        icon: data.success ? 'success' : 'error',
-                        title: data.success ? 'Success' : 'Error',
-                        text: data.message,
-                        confirmButtonColor: '#ff6600',
-                        background: '#181818',
-                        color: '#fff'
-                    });
+            .then(res => res.json())
+            .then(data => {
+                Swal.fire({
+                    icon: data.success ? 'success' : 'error',
+                    title: data.success ? 'Success' : 'Error',
+                    text: data.message,
+                    confirmButtonColor: '#ff6600',
+                    background: '#181818',
+                    color: '#fff'
+                }).then(() => {
                     if (data.success) {
                         document.getElementById('ft-verify-modal').style.display = 'none';
+                        // Optionally, redirect to login or auto-fill login form:
+                        // window.location.reload();
                     }
                 });
+            });
         });
     }
 });

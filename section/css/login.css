@@ -300,3 +300,39 @@
         margin-bottom: 18px;
     }
 }
+
+/* --- Verify Modal (Confirmation Code) --- */
+.ft-verify-modal {
+    display: none;
+    position: fixed;
+    z-index: 20001; /* Higher than register modal and SweetAlert2 */
+    left: 0; top: 0; width: 100vw; height: 100vh;
+    background: rgba(24, 25, 28, 0.92);
+    align-items: center;
+    justify-content: center;
+}
+.ft-verify-modal[style*="display: flex"] {
+    display: flex !important;
+}
+.ft-verify-modal-content {
+    background: #23252a;
+    border-radius: 16px;
+    box-shadow: 0 0 32px #ff7f50a0;
+    padding: 32px 24px 24px 24px;
+    min-width: 320px;
+    max-width: 370px;
+    width: 100%;
+    color: #fff;
+    text-align: center;
+    animation: fadeInUp 0.5s;
+}
+
+/* Make SweetAlert2 always on top */
+.swal2-container {
+    z-index: 30000 !important;
+}
+
+/* Lower the verify modal z-index so SweetAlert2 is above it */
+.ft-verify-modal {
+    z-index: 20000 !important;
+}

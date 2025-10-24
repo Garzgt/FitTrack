@@ -20,16 +20,12 @@ function loadSection(section) {
             if (section === 'features' && typeof initFeaturesAnimation === 'function') {
                 initFeaturesAnimation();
             }
-
-            // Animation handler for howitworks section
             if (section === 'howitworks' && typeof initHowItWorksAnimation === 'function') {
                 initHowItWorksAnimation();
             }
-
             if (section === 'pricing' && typeof initPricingAnimation === 'function') {
                 initPricingAnimation();
             }
-
             if (section === 'aboutus' && typeof initAboutUsAnimation === 'function') {
                 initAboutUsAnimation();
             }
@@ -37,7 +33,7 @@ function loadSection(section) {
             // Login section: initialize scripts and load plans dropdown
             if (section === 'login' && typeof initLoginScripts === 'function') {
                 initLoginScripts();
-                loadPlansDropdown(); // <-- Ensures dropdown is filled after AJAX load
+                loadPlansDropdown();
             }
         });
 }
@@ -50,7 +46,7 @@ function loadPlansDropdown() {
             if (data.success && Array.isArray(data.plans)) {
                 const select = document.getElementById('ft-register-plan');
                 if (select) {
-                    select.innerHTML = '<option value="">Select a plan...</option>'; // Reset options
+                    select.innerHTML = '<option value="">Select a plan...</option>';
                     data.plans.forEach(plan => {
                         const opt = document.createElement('option');
                         opt.value = plan.id;
@@ -98,8 +94,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-
-        // Auto-close mobile navbar on nav-link click (Bootstrap 5)
+    // Auto-close mobile navbar on nav-link click (Bootstrap 5)
     document.querySelectorAll('.navbar-nav .nav-link').forEach(function(link) {
         link.addEventListener('click', function() {
             const navbarCollapse = document.querySelector('.navbar-collapse');

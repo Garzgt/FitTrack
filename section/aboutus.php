@@ -9,50 +9,51 @@
             <div class="col-12 col-sm-6 col-lg-2 d-flex justify-content-center">
                 <div class="ft-member-card text-center">
                     <div class="ft-member-photo">
-                        <img src="img/member1.jpg" alt="Member 1">
+                        <img src="groupmembers/manlapaz.png" alt="Member 1">
                     </div>
-                    <div class="ft-member-name">Alex Smith</div>
-                    <div class="ft-member-role">Project Manager</div>
+                    <div class="ft-member-name">Clarence Manlapaz</div>
+                    
                     <div class="ft-member-quote">"Leading with vision and energy."</div>
                 </div>
             </div>
+           
             <div class="col-12 col-sm-6 col-lg-2 d-flex justify-content-center">
+                <div class="ft-member-card text-center">
+                    <div class="ft-member-photo">
+                        <img src="groupmembers/aduru.png" alt="Member 3">
+                    </div>
+                    <div class="ft-member-name">Shane Aduru</div>
+                 
+                    <div class="ft-member-quote">"Designing for every rep."</div>
+                </div>
+            </div>
+             <div class="col-12 col-sm-6 col-lg-2 d-flex justify-content-center">
                 <div class="ft-member-card text-center">
                     <div class="ft-member-photo">
                         <img src="img/member2.jpg" alt="Member 2">
                     </div>
-                    <div class="ft-member-name">Jamie Lee</div>
-                    <div class="ft-member-role">Lead Developer</div>
+                    <div class="ft-member-name">Gary Noche</div>
+                    
                     <div class="ft-member-quote">"Code, coffee, and creativity."</div>
                 </div>
             </div>
             <div class="col-12 col-sm-6 col-lg-2 d-flex justify-content-center">
                 <div class="ft-member-card text-center">
                     <div class="ft-member-photo">
-                        <img src="img/member3.jpg" alt="Member 3">
+                        <img src="groupmembers/caro.png" alt="Member 4">
                     </div>
-                    <div class="ft-member-name">Taylor Kim</div>
-                    <div class="ft-member-role">UI/UX Designer</div>
-                    <div class="ft-member-quote">"Designing for every rep."</div>
-                </div>
-            </div>
-            <div class="col-12 col-sm-6 col-lg-2 d-flex justify-content-center">
-                <div class="ft-member-card text-center">
-                    <div class="ft-member-photo">
-                        <img src="img/member4.jpg" alt="Member 4">
-                    </div>
-                    <div class="ft-member-name">Morgan Cruz</div>
-                    <div class="ft-member-role">Backend Engineer</div>
+                    <div class="ft-member-name">Gemia Caro</div>
+                    
                     <div class="ft-member-quote">"Building strong foundations."</div>
                 </div>
             </div>
             <div class="col-12 col-sm-6 col-lg-2 d-flex justify-content-center">
                 <div class="ft-member-card text-center">
                     <div class="ft-member-photo">
-                        <img src="img/member5.jpg" alt="Member 5">
+                        <img src="groupmembers/cousart.png" alt="Member 5">
                     </div>
-                    <div class="ft-member-name">Riley Chen</div>
-                    <div class="ft-member-role">QA Specialist</div>
+                    <div class="ft-member-name">Angelica Cousart</div>
+                    
                     <div class="ft-member-quote">"Quality in every detail."</div>
                 </div>
             </div>

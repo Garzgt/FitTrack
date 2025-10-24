@@ -6,7 +6,7 @@
                 <div class="ft-pricing-card">
                     <div class="ft-pricing-badge">Basic</div>
                     <div class="ft-pricing-price">
-                        <span class="ft-pricing-currency">$</span>30
+                        <span class="ft-pricing-currency">₱</span>800
                         <span class="ft-pricing-duration">/month</span>
                     </div>
                     <div class="ft-pricing-desc">Perfect for beginners or casual gym goers.</div>
@@ -23,7 +23,7 @@
                 <div class="ft-pricing-card ft-pricing-popular">
                     <div class="ft-pricing-badge">Standard</div>
                     <div class="ft-pricing-price">
-                        <span class="ft-pricing-currency">$</span>75
+                        <span class="ft-pricing-currency">₱</span>2200
                         <span class="ft-pricing-duration">/3 months</span>
                     </div>
                     <div class="ft-pricing-desc">Best value for regular members. <span class="ft-pricing-popular-badge">Most Popular</span></div>
@@ -41,7 +41,7 @@
                 <div class="ft-pricing-card">
                     <div class="ft-pricing-badge">Annual</div>
                     <div class="ft-pricing-price">
-                        <span class="ft-pricing-currency">$</span>250
+                        <span class="ft-pricing-currency">₱</span>8000
                         <span class="ft-pricing-duration">/year</span>
                     </div>
                     <div class="ft-pricing-desc">For dedicated members who want the best deal.</div>

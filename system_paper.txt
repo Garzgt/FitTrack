@@ -90,6 +90,7 @@ CREATE TABLE IF NOT EXISTS email_verifications (
     id INT AUTO_INCREMENT PRIMARY KEY,
     email VARCHAR(150),
     code VARCHAR(10),
+    user_data TEXT;
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 

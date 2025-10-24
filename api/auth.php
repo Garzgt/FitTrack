@@ -8,7 +8,8 @@ include '../config/db.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
-function jsonResponse($success, $message, $extra = []) {
+function jsonResponse($success, $message, $extra = [])
+{
     echo json_encode(array_merge([
         'success' => $success,
         'message' => $message
@@ -55,38 +56,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $profile_picture = file_get_contents($tmpName);
     }
 
-    // Insert user (status 'pending')
-    $hash = password_hash($password, PASSWORD_DEFAULT);
-    $stmt = $conn->prepare("INSERT INTO users (username, email, password_hash, full_name, phone, address, profile_picture, role, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'member', 'pending')");
-    $stmt->bindParam(1, $username);
-    $stmt->bindParam(2, $email);
-    $stmt->bindParam(3, $hash);
-    $stmt->bindParam(4, $full_name);
-    $stmt->bindParam(5, $phone);
-    $stmt->bindParam(6, $address);
-    $stmt->bindParam(7, $profile_picture, PDO::PARAM_LOB);
-    $stmt->execute();
-
-    // Get the new user's ID
-    $user_id = $conn->lastInsertId();
-
-    // Create membership record
-    $stmt = $conn->prepare("INSERT INTO memberships (user_id, plan_id, status, payment_status) VALUES (?, ?, 'pending', 'pending')");
-    $stmt->execute([$user_id, $plan_id]);
-
     // --- Email confirmation code logic ---
     $code = rand(100000, 999999);
-    $stmt = $conn->prepare("INSERT INTO email_verifications (email, code) VALUES (?, ?)");
-    $stmt->execute([$email, $code]);
+    $userData = json_encode([
+        'username' => $username,
+        'email' => $email,
+        'full_name' => $full_name,
+        'phone' => $phone,
+        'address' => $address,
+        'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+        'plan_id' => $plan_id,
+        'profile_picture' => base64_encode($profile_picture ?? '')
+    ]);
+    $stmt = $conn->prepare("INSERT INTO email_verifications (email, code, user_data) VALUES (?, ?, ?)");
+    $stmt->execute([$email, $code, $userData]);
 
     // --- SendGrid Email Sending ---
     require_once __DIR__ . '/../vendor/autoload.php';
     $emailConfig = require __DIR__ . '/../config/email.php';
-    $sendgridApiKey = $emailConfig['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'];
+    $sendgridApiKey = $emailConfig['sendgrid_api_key'];
     $sendgrid = new \SendGrid($sendgridApiKey);
 
     $mail = new \SendGrid\Mail\Mail();
-    $mail->setFrom("no-reply@fittrack.com", "FitTrack");
+    $mail->setFrom("2023309289@pampangastateu.edu.ph", "FitTrack");
     $mail->setSubject("FitTrack - Email Confirmation Code");
     $mail->addTo($email, $full_name);
     $mail->addContent(
@@ -103,8 +95,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         jsonResponse(false, 'Failed to send confirmation email. Please try again later.');
     }
 
-    // Respond to frontend (do NOT activate user yet)
-    jsonResponse(true, 'Registration successful! Please check your email for the confirmation code.', [
+    // Respond to frontend (user not yet in users table)
+    jsonResponse(true, 'Verification code sent! Please check your email.', [
         'email' => $email
     ]);
 }

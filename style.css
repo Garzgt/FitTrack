@@ -81,6 +81,14 @@ body {
     box-shadow: 0 0 0 2px #ff6600 !important;
 }
 
+
+
+/* Make SweetAlert2 always on top */
 .swal2-container {
+    z-index: 30000 !important;
+}
+
+/* Lower the verify modal z-index so SweetAlert2 is above it */
+.ft-verify-modal {
     z-index: 20000 !important;
 }
