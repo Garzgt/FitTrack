@@ -1,0 +1,80 @@
+body {
+    background: #18191c;
+    color: #fff;
+    font-family: 'Montserrat', Arial, sans-serif;
+}
+
+.navbar {
+    background: #18191c !important;
+    border-bottom: 1.5px solid #23252a;
+    z-index: 1050;
+}
+
+.navbar-brand img {
+    filter: brightness(0) invert(1);
+}
+
+.admin-sidebar-nav {
+    margin-top: 20px;
+}
+
+.admin-sidebar-nav .nav-link {
+    color: #e0e0e0;
+    font-size: 1.08rem;
+    padding: 14px 24px;
+    border-radius: 0 24px 24px 0;
+    margin-bottom: 2px;
+    transition: background 0.18s, color 0.18s;
+    display: flex;
+    align-items: center;
+}
+
+.admin-sidebar-nav .nav-link.active,
+.admin-sidebar-nav .nav-link:hover {
+    background: #23252a;
+    color: #ff7f50;
+}
+
+.admin-sidebar-nav .nav-link.text-danger {
+    color: #ff4d4f !important;
+}
+
+.admin-main-content {
+    margin-top: 70px;
+    margin-left: 260px;
+    padding: 32px 32px 32px 32px;
+    min-height: 100vh;
+    background: #202124;
+    transition: margin-left 0.2s;
+}
+
+@media (max-width: 991.98px) {
+    .admin-main-content {
+        margin-left: 0;
+        padding: 18px 6vw 18px 6vw;
+    }
+    .offcanvas {
+        width: 80vw !important;
+        max-width: 320px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .admin-main-content {
+        padding: 12px 2vw 12px 2vw;
+    }
+}
+
+/* Scrollbar styling */
+.admin-main-content, .offcanvas-body {
+    scrollbar-width: thin;
+    scrollbar-color: #ff7f50 #23252a;
+}
+.admin-main-content::-webkit-scrollbar, .offcanvas-body::-webkit-scrollbar {
+    width: 8px;
+    background: #23252a;
+}
+.admin-main-content::-webkit-scrollbar-thumb, .offcanvas-body::-webkit-scrollbar-thumb {
+    background: #ff7f50;
+    border-radius: 4px;
+}
