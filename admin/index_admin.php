@@ -65,10 +65,9 @@
     </nav>
 
     <!-- Main Content -->
-    <main id="admin-main-content" class="admin-main-content">
-        <!-- AJAX-loaded content goes here -->
-    </main>
-
+  <main id="admin-main-content" class="admin-main-content pt-0">
+    <!-- AJAX-loaded content goes here -->
+</main>
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>

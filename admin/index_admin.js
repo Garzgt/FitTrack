@@ -17,23 +17,36 @@ function loadAdminSection(section) {
         .then(html => {
             document.getElementById('admin-main-content').innerHTML = html;
 
-            // Dynamically load dashboard.js only for dashboard section
+            // DASHBOARD: Load chart data and script
             if (section === 'dashboard') {
-                // Remove old script if exists
                 const oldScript = document.getElementById('dashboard-js');
                 if (oldScript) oldScript.remove();
 
-                // Get the data from the hidden div
                 const trendDiv = document.getElementById('trend-data');
                 if (trendDiv) {
                     window.dashboardTrendData = JSON.parse(trendDiv.getAttribute('data-values'));
                     window.dashboardTrendLabels = JSON.parse(trendDiv.getAttribute('data-labels'));
                 }
 
-                // Now load the dashboard.js script
                 const script = document.createElement('script');
                 script.src = 'section/script/dashboard.js';
                 script.id = 'dashboard-js';
+                document.body.appendChild(script);
+            }
+
+            // MEMBERS: Load members.js and call initMembersEvents after it loads
+            if (section === 'members') {
+                const oldScript = document.getElementById('members-js');
+                if (oldScript) oldScript.remove();
+
+                const script = document.createElement('script');
+                script.src = 'section/script/members.js';
+                script.id = 'members-js';
+                script.onload = function() {
+                    if (typeof window.initMembersEvents === 'function') {
+                        window.initMembersEvents();
+                    }
+                };
                 document.body.appendChild(script);
             }
         });

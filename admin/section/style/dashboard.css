@@ -3,12 +3,40 @@
     min-width: 100vw;
     margin-left: calc(-50vw + 50%);
     padding: 24px 0 30px 0;
-    background: url('../../img/features-bg.jpg') center center/cover no-repeat, #18191c;
     min-height: 100vh;
     position: relative;
     z-index: 1;
     animation: dashboardFadeIn 0.7s cubic-bezier(.4,0,.2,1);
+    /* No background here! */
 }
+
+/* Background image with opacity */
+.dashboard-container::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: url('../style/img/gym-bg.jpg') center center/cover no-repeat;
+    opacity: 0.9; /* Image opacity */
+}
+
+/* Dark overlay on top of image */
+.dashboard-container::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(24, 25, 28, 0.7); /* Overlay darkness */
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Make sure content is above overlays */
+.dashboard-container > * {
+    position: relative;
+    z-index: 2;
+}
+
 
 @keyframes dashboardFadeIn {
     from { opacity: 0; transform: translateY(40px);}
@@ -156,6 +184,7 @@
     .stat-card { padding: 12px 4px; }
     .dashboard-panel { padding: 6px 1vw 2px 1vw; }
     .panel-title { font-size: 1rem; }
+
 }
 
 .table {
@@ -167,3 +196,7 @@
     margin-left: 0;
     margin-right: 0;
 }
+
+.dashboard-container {
+        padding-top: 100px !important;
+    }

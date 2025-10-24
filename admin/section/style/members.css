@@ -3,7 +3,7 @@
     min-width: 100vw;
     margin-left: calc(-50vw + 50%);
     padding: 24px 0 30px 0;
-    background: url('../../img/features-bg.jpg') center center/cover no-repeat, #18191c;
+      background: url('../style/img/gym-bg.jpg') center center/cover no-repeat;
     min-height: 100vh;
     position: relative;
     z-index: 1;
@@ -13,7 +13,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: rgba(24, 25, 28, 0.7); /* Adjust alpha for more/less image */
+    background: rgba(24, 25, 28, 0.9); /* Adjust alpha for more/less image */
     z-index: 0;
     pointer-events: none;
 }
@@ -181,9 +181,34 @@
     .members-controls { flex-direction: column; gap: 10px; }
 }
 @media (max-width: 767.98px) {
-    .members-header { flex-direction: column; align-items: flex-start; gap: 10px; }
-    .members-table-wrap { padding: 6px 2vw 6px 2vw; }
-    .members-table { min-width: 480px; font-size: 0.95rem; }
-    .members-header h2 { font-size: 1.1rem; }
-    #member-search, #member-status { width: 100%; min-width: 0; }
+    .members-controls {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px;
+        width: 100%;
+        margin-bottom: 0;
+    }
+    .search-group,
+    .filter-group {
+        width: 100%;
+        margin-bottom: 0;
+    }
+    .search-group {
+        margin-bottom: 8px;
+    }
+    #member-search, #member-status {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
 }
+@media (max-width: 767.98px) {
+    .members-container {
+        
+        margin-top: 0 !important;
+    }
+}
+
+.members-container {
+        padding-top: 100px !important;
+    }
