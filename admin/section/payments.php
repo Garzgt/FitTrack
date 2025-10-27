@@ -1,54 +1,77 @@
 <?php
 require_once '../../config/db.php';
 
-// Fetch pending payments
-$pendingPayments = $conn->query("
-    SELECT 
-        p.id,
-        p.user_id,
-        p.membership_id,
-        p.amount,
-        p.payment_date,
-        p.payment_method,
-        u.full_name,
-        u.email,
-        u.phone,
-        mp.name as plan_name,
-        mp.duration_days
-    FROM payments p
-    JOIN users u ON p.user_id = u.id
-    JOIN memberships m ON p.membership_id = m.id
-    JOIN membership_plans mp ON m.plan_id = mp.id
-    WHERE p.status = 'pending'
-    ORDER BY p.payment_date DESC
-")->fetchAll(PDO::FETCH_ASSOC);
+error_log("=== PAYMENTS PAGE LOADED ===");
 
-// Fetch payment history (confirmed and cancelled)
-$paymentHistory = $conn->query("
-    SELECT 
-        p.id,
-        p.amount,
-        p.payment_date,
-        p.payment_method,
-        p.status,
-        u.full_name,
-        mp.name as plan_name,
-        admin.full_name as confirmed_by_name
-    FROM payments p
-    JOIN users u ON p.user_id = u.id
-    JOIN memberships m ON p.membership_id = m.id
-    JOIN membership_plans mp ON m.plan_id = mp.id
-    LEFT JOIN users admin ON p.confirmed_by = admin.id
-    WHERE p.status IN ('confirmed', 'cancelled')
-    ORDER BY p.payment_date DESC
-    LIMIT 50
-")->fetchAll(PDO::FETCH_ASSOC);
+try {
+    // Fetch ALL pending payments
+    $pendingQuery = "
+        SELECT 
+            p.id,
+            p.user_id,
+            p.membership_id,
+            p.amount,
+            p.payment_date,
+            p.payment_method,
+            u.full_name,
+            u.email,
+            u.phone,
+            mp.name as plan_name,
+            mp.duration_days
+        FROM payments p
+        INNER JOIN users u ON p.user_id = u.id
+        INNER JOIN memberships m ON p.membership_id = m.id
+        INNER JOIN membership_plans mp ON m.plan_id = mp.id
+        WHERE p.status = 'pending'
+        ORDER BY p.payment_date DESC
+    ";
+    
+    $pendingPayments = $conn->query($pendingQuery)->fetchAll(PDO::FETCH_ASSOC);
+    error_log("✅ Pending payments found: " . count($pendingPayments));
+    
+    foreach ($pendingPayments as $payment) {
+        error_log("  - Payment #" . $payment['id'] . ": " . $payment['full_name'] . " | " . $payment['plan_name'] . " | ₱" . $payment['amount']);
+    }
 
-// Get payment statistics
-$totalRevenue = $conn->query("SELECT COALESCE(SUM(amount), 0) FROM payments WHERE status='confirmed'")->fetchColumn();
-$pendingCount = count($pendingPayments);
-$confirmedToday = $conn->query("SELECT COUNT(*) FROM payments WHERE status='confirmed' AND DATE(payment_date) = CURDATE()")->fetchColumn();
-$monthlyRevenue = $conn->query("SELECT COALESCE(SUM(amount), 0) FROM payments WHERE status='confirmed' AND MONTH(payment_date) = MONTH(CURDATE()) AND YEAR(payment_date) = YEAR(CURDATE())")->fetchColumn();
+    // Fetch payment history
+    $historyQuery = "
+        SELECT 
+            p.id,
+            p.amount,
+            p.payment_date,
+            p.payment_method,
+            p.status,
+            u.full_name,
+            mp.name as plan_name,
+            admin.full_name as confirmed_by_name
+        FROM payments p
+        INNER JOIN users u ON p.user_id = u.id
+        INNER JOIN memberships m ON p.membership_id = m.id
+        INNER JOIN membership_plans mp ON m.plan_id = mp.id
+        LEFT JOIN users admin ON p.confirmed_by = admin.id
+        WHERE p.status IN ('confirmed', 'cancelled')
+        ORDER BY p.payment_date DESC
+        LIMIT 100
+    ";
+    
+    $paymentHistory = $conn->query($historyQuery)->fetchAll(PDO::FETCH_ASSOC);
+    error_log("✅ Payment history found: " . count($paymentHistory));
+
+    // Get statistics
+    $totalRevenue = $conn->query("SELECT COALESCE(SUM(amount), 0) FROM payments WHERE status='confirmed'")->fetchColumn();
+    $pendingCount = count($pendingPayments);
+    $confirmedToday = $conn->query("SELECT COUNT(*) FROM payments WHERE status='confirmed' AND DATE(payment_date) = CURDATE()")->fetchColumn();
+    $monthlyRevenue = $conn->query("SELECT COALESCE(SUM(amount), 0) FROM payments WHERE status='confirmed' AND MONTH(payment_date) = MONTH(CURDATE()) AND YEAR(payment_date) = YEAR(CURDATE())")->fetchColumn();
+
+} catch (Exception $e) {
+    error_log("❌ ERROR in payments.php: " . $e->getMessage());
+    $pendingPayments = [];
+    $paymentHistory = [];
+    $totalRevenue = 0;
+    $pendingCount = 0;
+    $confirmedToday = 0;
+    $monthlyRevenue = 0;
+}
 ?>
 <link rel="stylesheet" href="section/style/payments.css">
 
@@ -90,19 +113,27 @@ $monthlyRevenue = $conn->query("SELECT COALESCE(SUM(amount), 0) FROM payments WH
         <div class="col-12">
             <div class="payment-panel">
                 <div class="panel-header">
-                    <h5 class="panel-title"><i class="bi bi-exclamation-circle me-2"></i>Pending Payments</h5>
-                    <span class="badge bg-warning text-dark"><?= $pendingCount ?> Pending</span>
+                    <h5 class="panel-title">
+                        <i class="bi bi-exclamation-circle me-2"></i>Pending Payments
+                    </h5>
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="badge bg-warning text-dark"><?= $pendingCount ?> Pending</span>
+                        <button class="btn btn-sm btn-outline-light" onclick="refreshPayments()">
+                            <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                        </button>
+                    </div>
                 </div>
                 
                 <?php if (empty($pendingPayments)): ?>
                     <div class="empty-state">
                         <i class="bi bi-inbox"></i>
                         <p>No pending payments at the moment</p>
+                        <small class="text-muted">All payments have been processed</small>
                     </div>
                 <?php else: ?>
-                    <div class="row g-3">
+                    <div class="row g-3" id="pending-payments-grid">
                         <?php foreach ($pendingPayments as $payment): ?>
-                            <div class="col-12 col-md-6 col-lg-4">
+                            <div class="col-12 col-md-6 col-lg-4" data-payment-card="<?= $payment['id'] ?>">
                                 <div class="payment-card pending-card">
                                     <div class="card-header">
                                         <div class="member-info">
@@ -130,7 +161,11 @@ $monthlyRevenue = $conn->query("SELECT COALESCE(SUM(amount), 0) FROM payments WH
                                         </div>
                                         <div class="payment-detail">
                                             <i class="bi bi-clock"></i>
-                                            <span><?= date('M d, Y', strtotime($payment['payment_date'])) ?></span>
+                                            <span><?= date('M d, Y h:i A', strtotime($payment['payment_date'])) ?></span>
+                                        </div>
+                                        <div class="payment-detail">
+                                            <i class="bi bi-telephone"></i>
+                                            <span><?= htmlspecialchars($payment['phone']) ?></span>
                                         </div>
                                         <div class="payment-amount">
                                             ₱<?= number_format($payment['amount'], 2) ?>
@@ -141,12 +176,14 @@ $monthlyRevenue = $conn->query("SELECT COALESCE(SUM(amount), 0) FROM payments WH
                                                 data-action="confirm"
                                                 data-payment-id="<?= $payment['id'] ?>" 
                                                 data-user-id="<?= $payment['user_id'] ?>" 
-                                                data-membership-id="<?= $payment['membership_id'] ?>">
+                                                data-membership-id="<?= $payment['membership_id'] ?>"
+                                                data-member-name="<?= htmlspecialchars($payment['full_name']) ?>">
                                             <i class="bi bi-check-circle me-1"></i>Confirm
                                         </button>
                                         <button class="btn btn-cancel" 
                                                 data-action="cancel"
-                                                data-payment-id="<?= $payment['id'] ?>">
+                                                data-payment-id="<?= $payment['id'] ?>"
+                                                data-member-name="<?= htmlspecialchars($payment['full_name']) ?>">
                                             <i class="bi bi-x-circle me-1"></i>Cancel
                                         </button>
                                     </div>
@@ -167,7 +204,7 @@ $monthlyRevenue = $conn->query("SELECT COALESCE(SUM(amount), 0) FROM payments WH
                     <h5 class="panel-title"><i class="bi bi-clock-history me-2"></i>Payment History</h5>
                     <div class="search-box">
                         <i class="bi bi-search"></i>
-                        <input type="text" id="searchHistory" placeholder="Search payments...">
+                        <input type="text" id="searchHistory" placeholder="Search payments..." autocomplete="off">
                     </div>
                 </div>
                 
@@ -186,28 +223,29 @@ $monthlyRevenue = $conn->query("SELECT COALESCE(SUM(amount), 0) FROM payments WH
                             </tr>
                         </thead>
                         <tbody>
-                            <?php foreach ($paymentHistory as $payment): ?>
-                                <tr>
-                                    <td>#<?= $payment['id'] ?></td>
-                                    <td><?= htmlspecialchars($payment['full_name']) ?></td>
-                                    <td><?= htmlspecialchars($payment['plan_name']) ?></td>
-                                    <td class="amount">₱<?= number_format($payment['amount'], 2) ?></td>
-                                    <td><?= date('M d, Y', strtotime($payment['payment_date'])) ?></td>
-                                    <td><?= htmlspecialchars($payment['payment_method']) ?></td>
-                                    <td><?= $payment['confirmed_by_name'] ?? '-' ?></td>
-                                    <td>
-                                        <?php if ($payment['status'] === 'confirmed'): ?>
-                                            <span class="badge-status confirmed">Confirmed</span>
-                                        <?php else: ?>
-                                            <span class="badge-status cancelled">Cancelled</span>
-                                        <?php endif; ?>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
                             <?php if (empty($paymentHistory)): ?>
                                 <tr>
                                     <td colspan="8" class="text-center text-muted py-4">No payment history found</td>
                                 </tr>
+                            <?php else: ?>
+                                <?php foreach ($paymentHistory as $payment): ?>
+                                    <tr>
+                                        <td>#<?= $payment['id'] ?></td>
+                                        <td><?= htmlspecialchars($payment['full_name']) ?></td>
+                                        <td><?= htmlspecialchars($payment['plan_name']) ?></td>
+                                        <td class="amount">₱<?= number_format($payment['amount'], 2) ?></td>
+                                        <td><?= date('M d, Y h:i A', strtotime($payment['payment_date'])) ?></td>
+                                        <td><?= htmlspecialchars($payment['payment_method']) ?></td>
+                                        <td><?= $payment['confirmed_by_name'] ?? '-' ?></td>
+                                        <td>
+                                            <?php if ($payment['status'] === 'confirmed'): ?>
+                                                <span class="badge-status confirmed">Confirmed</span>
+                                            <?php else: ?>
+                                                <span class="badge-status cancelled">Cancelled</span>
+                                            <?php endif; ?>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
                             <?php endif; ?>
                         </tbody>
                     </table>
@@ -218,7 +256,7 @@ $monthlyRevenue = $conn->query("SELECT COALESCE(SUM(amount), 0) FROM payments WH
 </div>
 
 <script>
-// Initialize payments page after DOM is ready
+// Initialize payments page
 if (typeof window.initPaymentsPage === 'function') {
     window.initPaymentsPage();
 }

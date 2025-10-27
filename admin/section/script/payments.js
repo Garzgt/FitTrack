@@ -1,8 +1,21 @@
-// Global payment functions
-window.confirmPayment = function(paymentId, userId, membershipId) {
+// Refresh payments page
+window.refreshPayments = function() {
+    console.log('🔄 Refreshing payments page...');
+    if (typeof loadAdminSection === 'function') {
+        loadAdminSection('payments');
+    } else {
+        location.reload();
+    }
+};
+
+// Confirm Payment
+window.confirmPayment = function(paymentId, userId, membershipId, memberName) {
     Swal.fire({
         title: 'Confirm Payment?',
-        text: "This will activate the member's membership",
+        html: `
+            <p>Member: <strong>${memberName}</strong></p>
+            <p>This will activate the membership</p>
+        `,
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#27ae60',
@@ -13,7 +26,6 @@ window.confirmPayment = function(paymentId, userId, membershipId) {
         color: '#fff'
     }).then((result) => {
         if (result.isConfirmed) {
-            // Show loading
             Swal.fire({
                 title: 'Processing...',
                 text: 'Please wait',
@@ -41,18 +53,13 @@ window.confirmPayment = function(paymentId, userId, membershipId) {
                 if (data.success) {
                     Swal.fire({
                         title: 'Payment Confirmed!',
-                        text: 'Membership has been activated',
+                        text: `${memberName}'s membership has been activated`,
                         icon: 'success',
                         confirmButtonColor: '#27ae60',
                         background: '#18191c',
                         color: '#fff'
                     }).then(() => {
-                        // Reload payments section
-                        if (typeof loadAdminSection === 'function') {
-                            loadAdminSection('payments');
-                        } else {
-                            location.reload();
-                        }
+                        window.refreshPayments();
                     });
                 } else {
                     Swal.fire({
@@ -80,10 +87,14 @@ window.confirmPayment = function(paymentId, userId, membershipId) {
     });
 };
 
-window.cancelPayment = function(paymentId) {
+// Cancel Payment
+window.cancelPayment = function(paymentId, memberName) {
     Swal.fire({
         title: 'Cancel Payment?',
-        text: "This action can be reversed later",
+        html: `
+            <p>Member: <strong>${memberName}</strong></p>
+            <p>This action can be reversed later</p>
+        `,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#e74c3c',
@@ -94,7 +105,6 @@ window.cancelPayment = function(paymentId) {
         color: '#fff'
     }).then((result) => {
         if (result.isConfirmed) {
-            // Show loading
             Swal.fire({
                 title: 'Processing...',
                 text: 'Please wait',
@@ -120,18 +130,13 @@ window.cancelPayment = function(paymentId) {
                 if (data.success) {
                     Swal.fire({
                         title: 'Payment Cancelled',
-                        text: 'Payment has been cancelled',
+                        text: `${memberName}'s payment has been cancelled`,
                         icon: 'success',
                         confirmButtonColor: '#ff7f50',
                         background: '#18191c',
                         color: '#fff'
                     }).then(() => {
-                        // Reload payments section
-                        if (typeof loadAdminSection === 'function') {
-                            loadAdminSection('payments');
-                        } else {
-                            location.reload();
-                        }
+                        window.refreshPayments();
                     });
                 } else {
                     Swal.fire({
@@ -161,7 +166,7 @@ window.cancelPayment = function(paymentId) {
 
 // Initialize payments page
 window.initPaymentsPage = function() {
-    console.log('Initializing payments page...');
+    console.log('💳 Initializing payments page...');
 
     // Event delegation for confirm/cancel buttons
     document.addEventListener('click', function(e) {
@@ -170,31 +175,29 @@ window.initPaymentsPage = function() {
 
         const action = target.getAttribute('data-action');
         const paymentId = target.getAttribute('data-payment-id');
+        const memberName = target.getAttribute('data-member-name');
 
         if (action === 'confirm') {
             const userId = target.getAttribute('data-user-id');
             const membershipId = target.getAttribute('data-membership-id');
-            window.confirmPayment(paymentId, userId, membershipId);
+            window.confirmPayment(paymentId, userId, membershipId, memberName);
         } else if (action === 'cancel') {
-            window.cancelPayment(paymentId);
+            window.cancelPayment(paymentId, memberName);
         }
     });
 
     // Search functionality
     const searchInput = document.getElementById('searchHistory');
     if (searchInput) {
-        // Remove old event listeners by cloning
         const newSearchInput = searchInput.cloneNode(true);
         searchInput.parentNode.replaceChild(newSearchInput, searchInput);
 
-        // Add new event listener
         newSearchInput.addEventListener('input', function() {
             const searchValue = this.value.toLowerCase().trim();
             const tableRows = document.querySelectorAll('#historyTable tbody tr');
             
             let visibleCount = 0;
             tableRows.forEach(row => {
-                // Skip empty state row
                 if (row.cells.length === 1) {
                     row.style.display = 'none';
                     return;
@@ -209,7 +212,6 @@ window.initPaymentsPage = function() {
                 }
             });
 
-            // Show "no results" message if needed
             const tbody = document.querySelector('#historyTable tbody');
             let noResultsRow = tbody.querySelector('.no-results-row');
             
@@ -226,13 +228,13 @@ window.initPaymentsPage = function() {
             }
         });
 
-        console.log('Search functionality initialized');
+        console.log('✅ Search functionality initialized');
     }
 
-    console.log('Payments page initialized successfully');
+    console.log('✅ Payments page initialized successfully');
 };
 
-// Auto-initialize when script loads
+// Auto-initialize
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', window.initPaymentsPage);
 } else {
