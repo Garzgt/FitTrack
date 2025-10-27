@@ -1,5 +1,5 @@
 <?php
-require_once '../../config/db.php';
+require_once '../config/db.php';
 
 $search = isset($_GET['search']) ? trim($_GET['search']) : '';
 $status = isset($_GET['status']) ? trim($_GET['status']) : '';

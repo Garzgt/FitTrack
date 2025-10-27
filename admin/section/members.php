@@ -1,34 +1,4 @@
-<?php
-require_once '../../config/db.php';
-
-// Handle search and filter
-$search = isset($_GET['search']) ? trim($_GET['search']) : '';
-$status = isset($_GET['status']) ? trim($_GET['status']) : '';
-
-// Build query
-$sql = "
-    SELECT u.id, u.full_name, u.email, u.phone, u.profile_picture, 
-           m.id AS membership_id, mp.name AS plan_name, m.status AS membership_status, m.end_date
-    FROM users u
-    LEFT JOIN memberships m ON u.id = m.user_id AND m.status IN ('active', 'pending', 'expired')
-    LEFT JOIN membership_plans mp ON m.plan_id = mp.id
-    WHERE u.role = 'member'
-";
-$params = [];
-if ($search !== '') {
-    $sql .= " AND (u.full_name LIKE :search OR u.email LIKE :search OR u.phone LIKE :search)";
-    $params[':search'] = "%$search%";
-}
-if ($status !== '' && in_array($status, ['active', 'pending', 'expired'])) {
-    $sql .= " AND m.status = :status";
-    $params[':status'] = $status;
-}
-$sql .= " ORDER BY u.full_name ASC";
-
-$stmt = $conn->prepare($sql);
-$stmt->execute($params);
-$members = $stmt->fetchAll(PDO::FETCH_ASSOC);
-?>
+<link rel="stylesheet" href="section/style/members.css">
 <div class="members-container px-4 px-md-5">
     <div class="members-header">
         <h2>Members</h2>
