@@ -237,4 +237,4 @@ if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', window.initPaymentsPage);
 } else {
     window.initPaymentsPage();
-}
+} 
