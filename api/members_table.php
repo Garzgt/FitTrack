@@ -53,10 +53,10 @@ foreach ($members as $m): ?>
     </td>
     <td><?= $m['end_date'] ?? '-' ?></td>
     <td>
-        <button class="action-btn" title="View"><i class="bi bi-eye"></i></button>
-        <button class="action-btn" title="Edit"><i class="bi bi-pencil"></i></button>
-        <button class="action-btn" title="Delete"><i class="bi bi-trash"></i></button>
-    </td>
+    <button class="action-btn view-btn" data-id="<?= $m['id'] ?>" title="View"><i class="bi bi-eye"></i></button>
+    <button class="action-btn edit-btn" data-id="<?= $m['id'] ?>" title="Edit"><i class="bi bi-pencil"></i></button>
+    <button class="action-btn delete-btn" data-id="<?= $m['id'] ?>" title="Delete"><i class="bi bi-trash"></i></button>
+</td>
 </tr>
 <?php endforeach; if (empty($members)): ?>
 <tr>

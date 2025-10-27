@@ -1,4 +1,5 @@
 // Helper to load admin sections via AJAX
+// Helper to load admin sections via AJAX
 function loadAdminSection(section) {
     let sectionFile = '';
     switch (section) {
@@ -17,7 +18,7 @@ function loadAdminSection(section) {
         .then(html => {
             document.getElementById('admin-main-content').innerHTML = html;
 
-            // DASHBOARD: Load chart data and script
+            // DASHBOARD
             if (section === 'dashboard') {
                 const oldScript = document.getElementById('dashboard-js');
                 if (oldScript) oldScript.remove();
@@ -34,7 +35,7 @@ function loadAdminSection(section) {
                 document.body.appendChild(script);
             }
 
-            // MEMBERS: Load members.js and call initMembersEvents after it loads
+            // MEMBERS
             if (section === 'members') {
                 const oldScript = document.getElementById('members-js');
                 if (oldScript) oldScript.remove();
@@ -49,8 +50,26 @@ function loadAdminSection(section) {
                 };
                 document.body.appendChild(script);
             }
+
+            // PAYMENTS
+            if (section === 'payments') {
+                const oldScript = document.getElementById('payments-js');
+                if (oldScript) oldScript.remove();
+
+                const script = document.createElement('script');
+                script.src = 'section/script/payments.js';
+                script.id = 'payments-js';
+                script.onload = function() {
+                    if (typeof window.initPaymentsPage === 'function') {
+                        window.initPaymentsPage();
+                    }
+                };
+                document.body.appendChild(script);
+            }
         });
 }
+
+// Rest of your code remains the same...
 
 // Set active nav link
 function setActiveAdminNav(section) {

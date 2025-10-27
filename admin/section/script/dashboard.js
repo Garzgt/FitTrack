@@ -6,8 +6,7 @@ function renderAttendanceTrend() {
     }
 
     // Debug: Show the data and labels in the console
-    console.log('dashboardTrendData:', window.dashboardTrendData);
-    console.log('dashboardTrendLabels:', window.dashboardTrendLabels);
+ 
 
     const data = window.dashboardTrendData || [];
     const labels = window.dashboardTrendLabels || [];
