@@ -1,5 +1,4 @@
 // Helper to load admin sections via AJAX
-// Helper to load admin sections via AJAX
 function loadAdminSection(section) {
     let sectionFile = '';
     switch (section) {
@@ -16,7 +15,11 @@ function loadAdminSection(section) {
     fetch(sectionFile)
         .then(response => response.text())
         .then(html => {
-            document.getElementById('admin-main-content').innerHTML = html;
+            const mainContent = document.getElementById('admin-main-content');
+            mainContent.innerHTML = html;
+            
+            // REMOVE aria-hidden to fix accessibility warning
+            mainContent.removeAttribute('aria-hidden');
 
             // DASHBOARD
             if (section === 'dashboard') {
@@ -62,6 +65,38 @@ function loadAdminSection(section) {
                 script.onload = function() {
                     if (typeof window.initPaymentsPage === 'function') {
                         window.initPaymentsPage();
+                    }
+                };
+                document.body.appendChild(script);
+            }
+
+            // PLANS
+            if (section === 'plans') {
+                const oldScript = document.getElementById('plans-js');
+                if (oldScript) oldScript.remove();
+
+                const script = document.createElement('script');
+                script.src = 'section/script/plans.js';
+                script.id = 'plans-js';
+                script.onload = function() {
+                    if (typeof window.initPlansPage === 'function') {
+                        window.initPlansPage();
+                    }
+                };
+                document.body.appendChild(script);
+            }
+
+            // ATTENDANCE
+            if (section === 'attendance') {
+                const oldScript = document.getElementById('attendance-js');
+                if (oldScript) oldScript.remove();
+
+                const script = document.createElement('script');
+                script.src = 'section/script/attendance.js';
+                script.id = 'attendance-js';
+                script.onload = function() {
+                    if (typeof window.initAttendancePage === 'function') {
+                        window.initAttendancePage();
                     }
                 };
                 document.body.appendChild(script);

@@ -1,28 +1,49 @@
 <?php
+session_start();
 require_once '../config/db.php';
 
 header('Content-Type: application/json');
 
-$id = $_POST['id'] ?? null;
-if (!$id) {
-    echo json_encode(['success' => false, 'message' => 'No ID provided']);
+if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
+    echo json_encode(['success' => false, 'message' => 'Unauthorized']);
     exit;
 }
 
-// Check for active membership
-$stmt = $conn->prepare("SELECT COUNT(*) FROM memberships WHERE user_id = ? AND status = 'active'");
-$stmt->execute([$id]);
-$activeCount = $stmt->fetchColumn();
-
-if ($activeCount > 0) {
-    echo json_encode(['success' => false, 'message' => 'Cannot delete member with active membership.']);
-    exit;
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $memberId = $_POST['member_id'] ?? null;
+    
+    if (!$memberId) {
+        echo json_encode(['success' => false, 'message' => 'Member ID required']);
+        exit;
+    }
+    
+    try {
+        $conn->beginTransaction();
+        
+        // Delete payments
+        $stmt = $conn->prepare("DELETE FROM payments WHERE user_id = ?");
+        $stmt->execute([$memberId]);
+        
+        // Delete memberships
+        $stmt = $conn->prepare("DELETE FROM memberships WHERE user_id = ?");
+        $stmt->execute([$memberId]);
+        
+        // Delete attendance
+        $stmt = $conn->prepare("DELETE FROM attendance WHERE user_id = ?");
+        $stmt->execute([$memberId]);
+        
+        // Delete user
+        $stmt = $conn->prepare("DELETE FROM users WHERE id = ? AND role = 'member'");
+        $stmt->execute([$memberId]);
+        
+        $conn->commit();
+        
+        echo json_encode(['success' => true, 'message' => 'Member deleted successfully']);
+        
+    } catch (Exception $e) {
+        $conn->rollBack();
+        echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    }
+} else {
+    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
 }
-
-// Delete memberships (if any)
-$conn->prepare("DELETE FROM memberships WHERE user_id = ?")->execute([$id]);
-// Delete user
-$stmt = $conn->prepare("DELETE FROM users WHERE id = ?");
-$success = $stmt->execute([$id]);
-
-echo json_encode(['success' => $success]);

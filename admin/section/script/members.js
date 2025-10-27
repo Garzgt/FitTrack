@@ -1,222 +1,499 @@
-window.initMembersEvents = function() {
-    const searchInput = document.getElementById('member-search');
-    const statusSelect = document.getElementById('member-status');
-    let debounceTimer = null;
-
-    function reloadMembers() {
-        const searchValue = searchInput.value;
-        const status = encodeURIComponent(statusSelect.value);
-        let url = '../api/members_table.php?';
-        if (searchValue.trim()) url += 'search=' + encodeURIComponent(searchValue.trim()) + '&';
-        if (status) url += 'status=' + status;
-
-        fetch(url)
-            .then(res => res.text())
-            .then(html => {
-                document.getElementById('members-tbody').innerHTML = html;
-                attachMemberActionEvents();
-            })
-            .catch(err => {
-                document.getElementById('members-tbody').innerHTML = `<tr><td colspan="8" class="text-danger">Error loading members: ${err.message}</td></tr>`;
-            });
+// Refresh members page
+window.refreshMembers = function() {
+    console.log('🔄 Refreshing members page...');
+    if (typeof loadAdminSection === 'function') {
+        loadAdminSection('members');
+    } else {
+        location.reload();
     }
-
-    function attachMemberActionEvents() {
-        document.querySelectorAll('.view-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
-                const memberId = this.getAttribute('data-id');
-                viewMember(memberId);
-            });
-        });
-
-        document.querySelectorAll('.edit-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
-                const memberId = this.getAttribute('data-id');
-                editMember(memberId);
-            });
-        });
-
-        document.querySelectorAll('.delete-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
-                const memberId = this.getAttribute('data-id');
-                deleteMember(memberId);
-            });
-        });
-    }
-
-  function viewMember(memberId) {
-    fetch(`../api/get_member.php?id=${memberId}`)
-        .then(res => res.json())
-        .then(data => {
-            if (data.success) {
-                Swal.fire({
-                    title: `<span style="color:#ff7f50;font-size:2rem;font-weight:700;">${data.member.full_name}</span>`,
-                    imageUrl: data.member.profile_picture
-                        ? `data:image/jpeg;base64,${data.member.profile_picture}`
-                        : '../img/logo.png',
-                    imageWidth: 90,
-                    imageHeight: 90,
-                    imageAlt: 'Profile Picture',
-                    html: `
-                        <div style="text-align:center;">
-                            <div><b>Email:</b> ${data.member.email}</div>
-                            <div><b>Phone:</b> ${data.member.phone}</div>
-                            <div><b>Plan:</b> ${data.member.plan_name || '-'}</div>
-                            <div><b>Status:</b> ${data.member.membership_status || '-'}</div>
-                            <div><b>End Date:</b> ${data.member.end_date || '-'}</div>
-                        </div>
-                    `,
-                    showConfirmButton: true,
-                    confirmButtonText: 'OK',
-                    background: '#23252a',
-                    color: '#fff'
-                });
-            } else {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Error',
-                    text: 'Could not load member details.',
-                    background: '#23252a',
-                    color: '#fff'
-                });
-            }
-        });
-}
-
-
-
-function editMember(memberId) {
-    fetch(`../api/get_member.php?id=${memberId}`)
-        .then(res => res.json())
-        .then(data => {
-            if (data.success) {
-                Swal.fire({
-                    title: '<span style="color:#ff7f50;">Edit Member</span>',
-                    html: `
-                        <input id="swal-fullname" class="swal2-input" placeholder="Full Name" value="${data.member.full_name}">
-                        <input id="swal-email" class="swal2-input" placeholder="Email" value="${data.member.email}">
-                        <input id="swal-phone" class="swal2-input" placeholder="Phone" value="${data.member.phone}">
-                    `,
-                    focusConfirm: false,
-                    showCancelButton: true,
-                    confirmButtonText: 'OK',
-                    cancelButtonText: 'Cancel',
-                    background: '#23252a',
-                    color: '#fff',
-                    preConfirm: () => {
-                        return {
-                            full_name: document.getElementById('swal-fullname').value,
-                            email: document.getElementById('swal-email').value,
-                            phone: document.getElementById('swal-phone').value
-                        }
-                    }
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        const formData = new URLSearchParams();
-                        formData.append('id', memberId);
-                        formData.append('full_name', result.value.full_name);
-                        formData.append('email', result.value.email);
-                        formData.append('phone', result.value.phone);
-
-                        fetch('../api/update_member.php', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                            body: formData
-                        })
-                        .then(res => res.json())
-                        .then(data => {
-                            if (data.success) {
-                                Swal.fire({
-                                    icon: 'success',
-                                    title: 'Success',
-                                    text: 'Member updated successfully.',
-                                    background: '#23252a',
-                                    color: '#fff'
-                                });
-                                reloadMembers();
-                            } else {
-                                Swal.fire({
-                                    icon: 'error',
-                                    title: 'Error',
-                                    text: data.message || 'Failed to update member.',
-                                    background: '#23252a',
-                                    color: '#fff'
-                                });
-                            }
-                        });
-                    }
-                });
-            } else {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Error',
-                    text: 'Could not load member details.',
-                    background: '#23252a',
-                    color: '#fff'
-                });
-            }
-        });
-}
-
-    function deleteMember(memberId) {
-        Swal.fire({
-            title: '<span style="color:#ff7f50;">Delete Member?</span>',
-            text: "Are you sure you want to delete this member?",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#ff7f50',
-            cancelButtonColor: '#23252a',
-            confirmButtonText: 'Yes, delete',
-            cancelButtonText: 'Cancel',
-            background: '#23252a',
-            color: '#fff'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                fetch(`../api/delete_member.php`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: `id=${encodeURIComponent(memberId)}`
-                })
-                .then(res => res.json())
-                .then(data => {
-                    if (data.success) {
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Deleted!',
-                            text: 'Member has been deleted.',
-                            background: '#23252a',
-                            color: '#fff'
-                        });
-                        reloadMembers();
-                    } else {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Error',
-                            text: data.message || 'Failed to delete member.',
-                            background: '#23252a',
-                            color: '#fff'
-                        });
-                    }
-                });
-            }
-        });
-    }
-
-    if (searchInput) {
-        searchInput.addEventListener('input', function () {
-            clearTimeout(debounceTimer);
-            debounceTimer = setTimeout(reloadMembers, 250);
-        });
-    }
-    if (statusSelect) {
-        statusSelect.addEventListener('change', reloadMembers);
-    }
-
-    reloadMembers();
 };
 
+// Filter members
+window.filterMembers = function(filter) {
+    console.log('🔍 Filtering members:', filter);
+    
+    // Update active filter button
+    document.querySelectorAll('.btn-filter').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.getAttribute('data-filter') === filter) {
+            btn.classList.add('active');
+        }
+    });
+
+    // Show/hide member cards based on filter
+    const memberCards = document.querySelectorAll('.member-card');
+    
+    memberCards.forEach(card => {
+        const status = card.getAttribute('data-status');
+        const membershipStatus = card.querySelector('.value.status-expired, .value.status-active, .value.status-pending');
+        
+        let shouldShow = false;
+        
+        switch(filter) {
+            case 'all':
+                shouldShow = true;
+                break;
+            case 'active':
+                shouldShow = status === 'active';
+                break;
+            case 'pending':
+                shouldShow = status === 'pending';
+                break;
+            case 'inactive':
+                shouldShow = status === 'inactive';
+                break;
+            case 'expired':
+                shouldShow = membershipStatus && membershipStatus.classList.contains('status-expired');
+                break;
+        }
+        
+        if (shouldShow) {
+            card.style.display = '';
+            setTimeout(() => card.style.opacity = '1', 10);
+        } else {
+            card.style.opacity = '0';
+            setTimeout(() => card.style.display = 'none', 300);
+        }
+    });
+};
+
+// View member details
+window.viewMember = function(memberId) {
+    console.log('👁️ Viewing member:', memberId);
+    
+    const modal = new bootstrap.Modal(document.getElementById('memberDetailsModal'));
+    const content = document.getElementById('memberDetailsContent');
+    
+    // Show loading
+    content.innerHTML = `
+        <div class="text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    `;
+    
+    modal.show();
+    
+    // Fetch member details
+    fetch(`../api/get_member_details.php?id=${memberId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const member = data.member;
+                content.innerHTML = `
+                    <div class="detail-section">
+                        <h6><i class="bi bi-person me-2"></i>Personal Information</h6>
+                        <div class="detail-row">
+                            <span class="detail-label">Full Name:</span>
+                            <span class="detail-value">${member.full_name}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Username:</span>
+                            <span class="detail-value">${member.username}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Email:</span>
+                            <span class="detail-value">${member.email}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Phone:</span>
+                            <span class="detail-value">${member.phone}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Address:</span>
+                            <span class="detail-value">${member.address}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Status:</span>
+                            <span class="detail-value status-${member.status}">${member.status.toUpperCase()}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Joined:</span>
+                            <span class="detail-value">${new Date(member.created_at).toLocaleDateString()}</span>
+                        </div>
+                    </div>
+                    
+                    ${member.membership ? `
+                        <div class="detail-section">
+                            <h6><i class="bi bi-card-checklist me-2"></i>Membership Information</h6>
+                            <div class="detail-row">
+                                <span class="detail-label">Plan:</span>
+                                <span class="detail-value">${member.membership.plan_name}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Duration:</span>
+                                <span class="detail-value">${member.membership.duration_days} days</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Status:</span>
+                                <span class="detail-value status-${member.membership.status}">${member.membership.status.toUpperCase()}</span>
+                            </div>
+                            ${member.membership.start_date ? `
+                                <div class="detail-row">
+                                    <span class="detail-label">Start Date:</span>
+                                    <span class="detail-value">${new Date(member.membership.start_date).toLocaleDateString()}</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">End Date:</span>
+                                    <span class="detail-value">${new Date(member.membership.end_date).toLocaleDateString()}</span>
+                                </div>
+                                ${member.membership.days_remaining !== null ? `
+                                    <div class="detail-row">
+                                        <span class="detail-label">Days Remaining:</span>
+                                        <span class="detail-value ${member.membership.days_remaining <= 7 ? 'text-danger' : ''}">${member.membership.days_remaining} days</span>
+                                    </div>
+                                ` : ''}
+                            ` : ''}
+                        </div>
+                    ` : '<p class="text-muted text-center">No membership information</p>'}
+                    
+                    ${member.payments && member.payments.length > 0 ? `
+                        <div class="detail-section">
+                            <h6><i class="bi bi-cash-stack me-2"></i>Payment History</h6>
+                            ${member.payments.map(payment => `
+                                <div class="detail-row">
+                                    <span class="detail-label">${new Date(payment.payment_date).toLocaleDateString()}</span>
+                                    <span class="detail-value">₱${parseFloat(payment.amount).toFixed(2)} - ${payment.status.toUpperCase()}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                `;
+            } else {
+                content.innerHTML = `<div class="alert alert-danger">${data.message}</div>`;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            content.innerHTML = `<div class="alert alert-danger">Failed to load member details</div>`;
+        });
+};
+
+// Edit member
+window.editMember = function(memberId) {
+    console.log('✏️ Editing member:', memberId);
+    
+    const modal = new bootstrap.Modal(document.getElementById('editMemberModal'));
+    const content = document.getElementById('editMemberContent');
+    
+    // Show loading
+    content.innerHTML = `
+        <div class="text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    `;
+    
+    modal.show();
+    
+    // Fetch member data
+    fetch(`../api/get_member_details.php?id=${memberId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const member = data.member;
+                content.innerHTML = `
+                    <form id="editMemberForm">
+                        <input type="hidden" name="member_id" value="${member.id}">
+                        
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" class="form-control" name="full_name" value="${member.full_name}" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" class="form-control" name="email" value="${member.email}" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Phone</label>
+                            <input type="text" class="form-control" name="phone" value="${member.phone}" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Address</label>
+                            <textarea class="form-control" name="address" required>${member.address}</textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select class="form-control" name="status" required>
+                                <option value="active" ${member.status === 'active' ? 'selected' : ''}>Active</option>
+                                <option value="pending" ${member.status === 'pending' ? 'selected' : ''}>Pending</option>
+                                <option value="inactive" ${member.status === 'inactive' ? 'selected' : ''}>Inactive</option>
+                            </select>
+                        </div>
+                        
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                        </div>
+                    </form>
+                `;
+                
+                // Handle form submission
+                document.getElementById('editMemberForm').addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    saveMemberChanges(new FormData(this), modal);
+                });
+            } else {
+                content.innerHTML = `<div class="alert alert-danger">${data.message}</div>`;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            content.innerHTML = `<div class="alert alert-danger">Failed to load member data</div>`;
+        });
+};
+
+// Save member changes
+function saveMemberChanges(formData, modal) {
+    Swal.fire({
+        title: 'Saving...',
+        text: 'Please wait',
+        allowOutsideClick: false,
+        background: '#18191c',
+        color: '#fff',
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+    
+    fetch('../api/update_member.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            Swal.fire({
+                title: 'Success!',
+                text: 'Member updated successfully',
+                icon: 'success',
+                confirmButtonColor: '#27ae60',
+                background: '#18191c',
+                color: '#fff'
+            }).then(() => {
+                modal.hide();
+                refreshMembers();
+            });
+        } else {
+            Swal.fire({
+                title: 'Error!',
+                text: data.message || 'Failed to update member',
+                icon: 'error',
+                confirmButtonColor: '#e74c3c',
+                background: '#18191c',
+                color: '#fff'
+            });
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        Swal.fire({
+            title: 'Error!',
+            text: 'Network error occurred',
+            icon: 'error',
+            confirmButtonColor: '#e74c3c',
+            background: '#18191c',
+            color: '#fff'
+        });
+    });
+}
+
+// Toggle member status
+window.toggleMemberStatus = function(memberId, newStatus) {
+    const statusText = newStatus === 'active' ? 'activate' : 'deactivate';
+    
+    Swal.fire({
+        title: `${statusText.charAt(0).toUpperCase() + statusText.slice(1)} Member?`,
+        text: `This will ${statusText} the member's account`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: newStatus === 'active' ? '#27ae60' : '#95a5a6',
+        cancelButtonColor: '#23252a',
+        confirmButtonText: `Yes, ${statusText}`,
+        background: '#18191c',
+        color: '#fff'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            fetch('../api/toggle_member_status.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: new URLSearchParams({
+                    member_id: memberId,
+                    status: newStatus
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    Swal.fire({
+                        title: 'Success!',
+                        text: `Member ${statusText}d successfully`,
+                        icon: 'success',
+                        confirmButtonColor: '#27ae60',
+                        background: '#18191c',
+                        color: '#fff'
+                    }).then(() => {
+                        refreshMembers();
+                    });
+                } else {
+                    Swal.fire({
+                        title: 'Error!',
+                        text: data.message || `Failed to ${statusText} member`,
+                        icon: 'error',
+                        confirmButtonColor: '#e74c3c',
+                        background: '#18191c',
+                        color: '#fff'
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                Swal.fire({
+                    title: 'Error!',
+                    text: 'Network error occurred',
+                    icon: 'error',
+                    confirmButtonColor: '#e74c3c',
+                    background: '#18191c',
+                    color: '#fff'
+                });
+            });
+        }
+    });
+};
+
+// Delete member
+window.deleteMember = function(memberId, memberName) {
+    Swal.fire({
+        title: 'Delete Member?',
+        html: `
+            <p>Member: <strong>${memberName}</strong></p>
+            <p class="text-danger">This action cannot be undone!</p>
+        `,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#e74c3c',
+        cancelButtonColor: '#23252a',
+        confirmButtonText: 'Yes, delete member',
+        cancelButtonText: 'Cancel',
+        background: '#18191c',
+        color: '#fff'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            Swal.fire({
+                title: 'Deleting...',
+                text: 'Please wait',
+                allowOutsideClick: false,
+                background: '#18191c',
+                color: '#fff',
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+            
+            fetch('../api/delete_member.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: new URLSearchParams({
+                    member_id: memberId
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    Swal.fire({
+                        title: 'Deleted!',
+                        text: 'Member has been deleted',
+                        icon: 'success',
+                        confirmButtonColor: '#27ae60',
+                        background: '#18191c',
+                        color: '#fff'
+                    }).then(() => {
+                        refreshMembers();
+                    });
+                } else {
+                    Swal.fire({
+                        title: 'Error!',
+                        text: data.message || 'Failed to delete member',
+                        icon: 'error',
+                        confirmButtonColor: '#e74c3c',
+                        background: '#18191c',
+                        color: '#fff'
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                Swal.fire({
+                    title: 'Error!',
+                    text: 'Network error occurred',
+                    icon: 'error',
+                    confirmButtonColor: '#e74c3c',
+                    background: '#18191c',
+                    color: '#fff'
+                });
+            });
+        }
+    });
+};
+
+// Initialize members page
+window.initMembersPage = function() {
+    console.log('👥 Initializing members page...');
+    
+    // Search functionality
+    const searchInput = document.getElementById('searchMembers');
+    if (searchInput) {
+        const newSearchInput = searchInput.cloneNode(true);
+        searchInput.parentNode.replaceChild(newSearchInput, searchInput);
+        
+        newSearchInput.addEventListener('input', function() {
+            const searchValue = this.value.toLowerCase().trim();
+            const memberCards = document.querySelectorAll('.member-card');
+            
+            let visibleCount = 0;
+            memberCards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                if (text.includes(searchValue)) {
+                    card.style.display = '';
+                    card.style.opacity = '1';
+                    visibleCount++;
+                } else {
+                    card.style.opacity = '0';
+                    setTimeout(() => card.style.display = 'none', 300);
+                }
+            });
+            
+            console.log(`🔍 Search results: ${visibleCount} members found`);
+        });
+        
+        console.log('✅ Search functionality initialized');
+    }
+    
+    // Filter buttons
+    const filterButtons = document.querySelectorAll('.btn-filter');
+    filterButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const filter = this.getAttribute('data-filter');
+            filterMembers(filter);
+        });
+    });
+    
+    console.log('✅ Members page initialized successfully');
+};
+
+// Auto-initialize
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', window.initMembersEvents);
+    document.addEventListener('DOMContentLoaded', window.initMembersPage);
 } else {
-    window.initMembersEvents();
+    window.initMembersPage();
 }
