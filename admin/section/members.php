@@ -29,22 +29,21 @@ $stmt = $conn->prepare($sql);
 $stmt->execute($params);
 $members = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
-<link rel="stylesheet" href="section/style/members.css">
 <div class="members-container px-4 px-md-5">
     <div class="members-header">
         <h2>Members</h2>
         <div class="members-controls">
             <div class="search-group">
                 <span class="search-icon"><i class="bi bi-search"></i></span>
-                <input type="text" id="member-search" placeholder="Search members..." value="<?= htmlspecialchars($search) ?>">
+                <input type="text" id="member-search" placeholder="Search members...">
             </div>
             <div class="filter-group">
                 <label for="member-status" class="filter-label">Status</label>
                 <select id="member-status">
                     <option value="">All</option>
-                    <option value="active" <?= $status === 'active' ? 'selected' : '' ?>>Active</option>
-                    <option value="pending" <?= $status === 'pending' ? 'selected' : '' ?>>Pending</option>
-                    <option value="expired" <?= $status === 'expired' ? 'selected' : '' ?>>Expired</option>
+                    <option value="active">Active</option>
+                    <option value="pending">Pending</option>
+                    <option value="expired">Expired</option>
                 </select>
             </div>
         </div>
@@ -63,43 +62,8 @@ $members = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <th>Actions</th>
                 </tr>
             </thead>
-            <tbody>
-                <?php foreach ($members as $m): ?>
-                <tr>
-                    <td>
-                        <?php if ($m['profile_picture']): ?>
-                            <img src="data:image/jpeg;base64,<?= base64_encode($m['profile_picture']) ?>" class="member-avatar" alt="Avatar">
-                        <?php else: ?>
-                            <img src="../img/logo.png" class="member-avatar" alt="Avatar">
-                        <?php endif; ?>
-                    </td>
-                    <td><?= htmlspecialchars($m['full_name']) ?></td>
-                    <td><?= htmlspecialchars($m['email']) ?></td>
-                    <td><?= htmlspecialchars($m['phone']) ?></td>
-                    <td><?= htmlspecialchars($m['plan_name'] ?? '-') ?></td>
-                    <td>
-                        <?php
-                        $statusClass = '';
-                        if ($m['membership_status'] === 'active') $statusClass = 'badge-active';
-                        elseif ($m['membership_status'] === 'pending') $statusClass = 'badge-pending';
-                        elseif ($m['membership_status'] === 'expired') $statusClass = 'badge-expired';
-                        ?>
-                        <span class="status-badge <?= $statusClass ?>">
-                            <?= ucfirst($m['membership_status'] ?? '-') ?>
-                        </span>
-                    </td>
-                    <td><?= $m['end_date'] ?? '-' ?></td>
-                    <td>
-                        <button class="action-btn" title="View"><i class="bi bi-eye"></i></button>
-                        <button class="action-btn" title="Edit"><i class="bi bi-pencil"></i></button>
-                        <button class="action-btn" title="Delete"><i class="bi bi-trash"></i></button>
-                    </td>
-                </tr>
-                <?php endforeach; if (empty($members)): ?>
-                <tr>
-                    <td colspan="8" class="text-center text-muted">No members found.</td>
-                </tr>
-                <?php endif; ?>
+            <tbody id="members-tbody">
+                <!-- Table rows will be loaded here via AJAX -->
             </tbody>
         </table>
     </div>

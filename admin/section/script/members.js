@@ -4,32 +4,16 @@ window.initMembersEvents = function() {
     let debounceTimer = null;
 
     function reloadMembers() {
-        // Save cursor position and value
         const searchValue = searchInput.value;
-        const cursorPos = searchInput.selectionStart;
-
         const status = encodeURIComponent(statusSelect.value);
-        let url = 'section/members.php?';
+        let url = '/api/members_table.php?';
         if (searchValue.trim()) url += 'search=' + encodeURIComponent(searchValue.trim()) + '&';
         if (status) url += 'status=' + status;
 
         fetch(url)
             .then(res => res.text())
             .then(html => {
-                document.getElementById('admin-main-content').innerHTML = html;
-                // Remove animation on AJAX reload
-                const container = document.querySelector('.members-container');
-                if (container) container.style.animation = 'none';
-                // Re-initialize after reload
-                if (typeof window.initMembersEvents === 'function') {
-                    window.initMembersEvents();
-                }
-                // Restore focus and cursor position
-                const newSearchInput = document.getElementById('member-search');
-                if (newSearchInput) {
-                    newSearchInput.focus();
-                    newSearchInput.setSelectionRange(cursorPos, cursorPos);
-                }
+                document.getElementById('members-tbody').innerHTML = html;
             });
     }
 
@@ -42,9 +26,11 @@ window.initMembersEvents = function() {
     if (statusSelect) {
         statusSelect.addEventListener('change', reloadMembers);
     }
+
+    // Initial load
+    reloadMembers();
 };
 
-// If loaded directly (not via AJAX), run on DOMContentLoaded
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', window.initMembersEvents);
 } else {
