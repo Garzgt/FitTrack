@@ -476,6 +476,8 @@ window.confirmDeleteAccount = function() {
 };
 
 // System actions
+// Update these functions in settings.js
+
 window.refreshSystem = function() {
     Swal.fire({
         title: 'Refreshing System...',
@@ -483,21 +485,54 @@ window.refreshSystem = function() {
         allowOutsideClick: false,
         background: '#18191c',
         color: '#fff',
-        timer: 2000,
-        timerProgressBar: true,
         didOpen: () => {
             Swal.showLoading();
         }
-    }).then(() => {
-        Swal.fire({
-            title: 'Success!',
-            text: 'System refreshed successfully',
-            icon: 'success',
-            confirmButtonColor: '#27ae60',
-            background: '#18191c',
-            color: '#fff'
-        });
     });
+    
+    fetch('../api/refresh_system.php')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                Swal.fire({
+                    title: 'Success!',
+                    html: `
+                        <p>${data.message}</p>
+                        <hr>
+                        <p class="text-start mb-1"><small><i class="bi bi-check-circle text-success"></i> Active Members: ${data.stats.active_members}</small></p>
+                        <p class="text-start mb-1"><small><i class="bi bi-clock text-warning"></i> Updated: ${data.timestamp}</small></p>
+                    `,
+                    icon: 'success',
+                    confirmButtonColor: '#27ae60',
+                    background: '#18191c',
+                    color: '#fff'
+                }).then(() => {
+                    if (typeof loadAdminSection === 'function') {
+                        loadAdminSection('settings');
+                    }
+                });
+            } else {
+                Swal.fire({
+                    title: 'Error!',
+                    text: data.message,
+                    icon: 'error',
+                    confirmButtonColor: '#e74c3c',
+                    background: '#18191c',
+                    color: '#fff'
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            Swal.fire({
+                title: 'Error!',
+                text: 'Failed to refresh system',
+                icon: 'error',
+                confirmButtonColor: '#e74c3c',
+                background: '#18191c',
+                color: '#fff'
+            });
+        });
 };
 
 window.backupDatabase = function() {
@@ -514,31 +549,30 @@ window.backupDatabase = function() {
     }).then((result) => {
         if (result.isConfirmed) {
             Swal.fire({
-                title: 'Feature Coming Soon',
-                text: 'Database backup functionality will be added',
-                icon: 'info',
-                confirmButtonColor: '#3498db',
+                title: 'Creating Backup...',
+                text: 'Please wait, this may take a moment',
+                allowOutsideClick: false,
                 background: '#18191c',
-                color: '#fff'
+                color: '#fff',
+                didOpen: () => {
+                    Swal.showLoading();
+                }
             });
-        }
-    });
-};
-
-window.exportAllData = function() {
-    Swal.fire({
-        title: 'Export All Data?',
-        text: 'This will download all records as CSV files',
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonColor: '#f39c12',
-        cancelButtonColor: '#23252a',
-        confirmButtonText: 'Export',
-        background: '#18191c',
-        color: '#fff'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            window.location.href = '../api/export_all_data.php';
+            
+            // Download backup file
+            window.location.href = '../api/backup_database.php';
+            
+            // Show success after a delay
+            setTimeout(() => {
+                Swal.fire({
+                    title: 'Backup Started!',
+                    text: 'Your backup file will download shortly',
+                    icon: 'success',
+                    confirmButtonColor: '#27ae60',
+                    background: '#18191c',
+                    color: '#fff'
+                });
+            }, 2000);
         }
     });
 };
@@ -557,13 +591,53 @@ window.clearOldRecords = function() {
     }).then((result) => {
         if (result.isConfirmed) {
             Swal.fire({
-                title: 'Feature Disabled',
-                text: 'Record deletion is disabled in demo mode',
-                icon: 'info',
-                confirmButtonColor: '#3498db',
+                title: 'Deleting...',
+                text: 'Please wait',
+                allowOutsideClick: false,
                 background: '#18191c',
-                color: '#fff'
+                color: '#fff',
+                didOpen: () => {
+                    Swal.showLoading();
+                }
             });
+            
+            fetch('../api/clear_old_records.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        Swal.fire({
+                            title: 'Success!',
+                            html: `
+                                <p>${data.message}</p>
+                                ${data.deleted_count > 0 ? `<p class="text-muted"><small>Deleted ${data.deleted_count} record(s) from before ${new Date(data.cutoff_date).toLocaleDateString()}</small></p>` : ''}
+                            `,
+                            icon: 'success',
+                            confirmButtonColor: '#27ae60',
+                            background: '#18191c',
+                            color: '#fff'
+                        });
+                    } else {
+                        Swal.fire({
+                            title: 'Error!',
+                            text: data.message,
+                            icon: 'error',
+                            confirmButtonColor: '#e74c3c',
+                            background: '#18191c',
+                            color: '#fff'
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    Swal.fire({
+                        title: 'Error!',
+                        text: 'Failed to clear old records',
+                        icon: 'error',
+                        confirmButtonColor: '#e74c3c',
+                        background: '#18191c',
+                        color: '#fff'
+                    });
+                });
         }
     });
 };

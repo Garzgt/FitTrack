@@ -1,7 +1,18 @@
 <?php
+// Start session if not already started
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 require_once '../../config/db.php';
 
 error_log("=== SETTINGS PAGE LOADED ===");
+
+// Check if user is logged in
+if (!isset($_SESSION['user_id'])) {
+    echo '<div class="alert alert-danger">Session expired. Please login again.</div>';
+    exit;
+}
 
 try {
     $userId = $_SESSION['user_id'];
@@ -25,6 +36,11 @@ try {
     $stmt->execute([$userId]);
     $adminUser = $stmt->fetch(PDO::FETCH_ASSOC);
     
+    // Check if user exists
+    if (!$adminUser) {
+        throw new Exception("Admin user not found");
+    }
+    
     // Get system statistics
     $statsQuery = "
         SELECT 
@@ -34,6 +50,16 @@ try {
             (SELECT COUNT(*) FROM membership_plans) as total_plans
     ";
     $systemStats = $conn->query($statsQuery)->fetch(PDO::FETCH_ASSOC);
+    
+    // Ensure systemStats has values
+    if (!$systemStats) {
+        $systemStats = [
+            'total_members' => 0,
+            'total_attendance' => 0,
+            'total_payments' => 0,
+            'total_plans' => 0
+        ];
+    }
     
     // Get recent activity logs (last 10 actions)
     $activityQuery = "
@@ -51,6 +77,11 @@ try {
     $stmt->execute([$userId]);
     $recentActivity = $stmt->fetchAll(PDO::FETCH_ASSOC);
     
+    // Ensure recentActivity is array
+    if (!$recentActivity) {
+        $recentActivity = [];
+    }
+    
     // Get database size (optional, may not work on all servers)
     try {
         $dbName = 'fittrack'; // Change to your database name
@@ -63,6 +94,10 @@ try {
         $stmt = $conn->prepare($dbSizeQuery);
         $stmt->execute([$dbName]);
         $dbSize = $stmt->fetchColumn();
+        
+        if (!$dbSize) {
+            $dbSize = 'N/A';
+        }
     } catch (Exception $e) {
         $dbSize = 'N/A';
     }
@@ -71,12 +106,33 @@ try {
 
 } catch (Exception $e) {
     error_log("❌ ERROR in settings.php: " . $e->getMessage());
-    $adminUser = null;
-    $systemStats = ['total_members' => 0, 'total_attendance' => 0, 'total_payments' => 0, 'total_plans' => 0];
+    
+    // Initialize with default values
+    $adminUser = [
+        'id' => 0,
+        'username' => 'Unknown',
+        'email' => '',
+        'full_name' => 'Admin User',
+        'phone' => '',
+        'address' => '',
+        'profile_picture' => null,
+        'created_at' => date('Y-m-d H:i:s')
+    ];
+    
+    $systemStats = [
+        'total_members' => 0,
+        'total_attendance' => 0,
+        'total_payments' => 0,
+        'total_plans' => 0
+    ];
+    
     $recentActivity = [];
     $dbSize = 'N/A';
+    
+    echo '<div class="alert alert-warning">Some data could not be loaded. Error: ' . htmlspecialchars($e->getMessage()) . '</div>';
 }
 ?>
+
 <link rel="stylesheet" href="section/style/settings.css">
 
 <div class="settings-container px-4 px-md-5">
