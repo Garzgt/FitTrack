@@ -479,3 +479,263 @@ if (document.readyState === 'loading') {
 } else {
     window.initAttendancePage();
 }
+
+// Refresh live members section
+window.refreshLiveMembers = function() {
+    console.log('🔄 Refreshing live members...');
+    
+    const liveSection = document.getElementById('liveGymSection');
+    if (!liveSection) return;
+    
+    // Add loading state
+    const refreshBtn = document.querySelector('.btn-refresh-live');
+    if (refreshBtn) {
+        refreshBtn.disabled = true;
+        refreshBtn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Refreshing...';
+    }
+    
+    fetch('section/attendance.php')
+        .then(response => response.text())
+        .then(html => {
+            // Parse the HTML to extract just the live section
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const newLiveSection = doc.getElementById('liveGymSection');
+            
+            if (newLiveSection) {
+                liveSection.innerHTML = newLiveSection.innerHTML;
+                
+                // Show success message
+                const Toast = Swal.mixin({
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 2000,
+                    timerProgressBar: true,
+                    background: '#23252a',
+                    color: '#fff'
+                });
+                
+                Toast.fire({
+                    icon: 'success',
+                    title: 'Live members updated'
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Error refreshing live members:', error);
+            Swal.fire({
+                title: 'Error!',
+                text: 'Failed to refresh live members',
+                icon: 'error',
+                confirmButtonColor: '#e74c3c',
+                background: '#18191c',
+                color: '#fff'
+            });
+        });
+};
+
+// View member activity
+window.viewMemberActivity = function(memberId) {
+    console.log('📊 Viewing activity for member:', memberId);
+    
+    Swal.fire({
+        title: 'Loading Activity...',
+        text: 'Please wait',
+        allowOutsideClick: false,
+        background: '#18191c',
+        color: '#fff',
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+    
+    fetch(`../api/get_member_activity.php?id=${memberId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const activity = data.activity;
+                
+                let activityHtml = '<div class="activity-list">';
+                
+                if (activity.length > 0) {
+                    activity.forEach(record => {
+                        const icon = record.check_type === 'checkin' ? 'box-arrow-in-right' : 'box-arrow-right';
+                        const badgeClass = record.check_type === 'checkin' ? 'badge-checkin' : 'badge-checkout';
+                        
+                        activityHtml += `
+                            <div class="activity-item">
+                                <i class="bi bi-${icon}"></i>
+                                <div class="activity-details">
+                                    <span class="badge-type ${badgeClass}">${record.check_type === 'checkin' ? 'Check-in' : 'Check-out'}</span>
+                                    <span class="activity-time">${new Date(record.scan_time).toLocaleString()}</span>
+                                </div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    activityHtml += '<p class="text-muted text-center">No activity found</p>';
+                }
+                
+                activityHtml += '</div>';
+                
+                Swal.fire({
+                    title: `<i class="bi bi-activity me-2"></i>Member Activity`,
+                    html: activityHtml,
+                    confirmButtonColor: '#ff7f50',
+                    background: '#18191c',
+                    color: '#fff',
+                    width: '600px',
+                    customClass: {
+                        popup: 'activity-modal'
+                    }
+                });
+            } else {
+                Swal.fire({
+                    title: 'Error!',
+                    text: data.message || 'Failed to load activity',
+                    icon: 'error',
+                    confirmButtonColor: '#e74c3c',
+                    background: '#18191c',
+                    color: '#fff'
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            Swal.fire({
+                title: 'Error!',
+                text: 'Network error occurred',
+                icon: 'error',
+                confirmButtonColor: '#e74c3c',
+                background: '#18191c',
+                color: '#fff'
+            });
+        });
+};
+
+// View member profile
+window.viewMemberProfile = function(memberId) {
+    console.log('👤 Viewing profile for member:', memberId);
+    
+    Swal.fire({
+        title: 'Loading Profile...',
+        text: 'Please wait',
+        allowOutsideClick: false,
+        background: '#18191c',
+        color: '#fff',
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+    
+    fetch(`../api/get_member.php?id=${memberId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const member = data.member;
+                
+                const profileHtml = `
+                    <div class="profile-details">
+                        <div class="detail-section">
+                            <h6><i class="bi bi-person-circle"></i> Personal Information</h6>
+                            <div class="detail-row">
+                                <span class="detail-label">Full Name:</span>
+                                <span class="detail-value">${member.full_name}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Email:</span>
+                                <span class="detail-value">${member.email}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Phone:</span>
+                                <span class="detail-value">${member.phone || 'N/A'}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h6><i class="bi bi-card-checklist"></i> Membership</h6>
+                            <div class="detail-row">
+                                <span class="detail-label">Plan:</span>
+                                <span class="detail-value">${member.plan_name || 'No Active Plan'}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Status:</span>
+                                <span class="detail-value">
+                                    <span class="badge bg-${member.status === 'active' ? 'success' : 'secondary'}">
+                                        ${member.status || 'Inactive'}
+                                    </span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                Swal.fire({
+                    title: `<i class="bi bi-person me-2"></i>${member.full_name}`,
+                    html: profileHtml,
+                    confirmButtonColor: '#ff7f50',
+                    background: '#18191c',
+                    color: '#fff',
+                    width: '600px'
+                });
+            } else {
+                Swal.fire({
+                    title: 'Error!',
+                    text: data.message || 'Failed to load profile',
+                    icon: 'error',
+                    confirmButtonColor: '#e74c3c',
+                    background: '#18191c',
+                    color: '#fff'
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            Swal.fire({
+                title: 'Error!',
+                text: 'Network error occurred',
+                icon: 'error',
+                confirmButtonColor: '#e74c3c',
+                background: '#18191c',
+                color: '#fff'
+            });
+        });
+};
+
+// Auto-refresh live members every 30 seconds
+let liveRefreshInterval;
+
+function startLiveRefresh() {
+    // Clear any existing interval
+    if (liveRefreshInterval) {
+        clearInterval(liveRefreshInterval);
+    }
+    
+    // Refresh every 30 seconds
+    liveRefreshInterval = setInterval(() => {
+        refreshLiveMembers();
+    }, 30000); // 30 seconds
+    
+    console.log('✅ Auto-refresh started (every 30 seconds)');
+}
+
+// Stop auto-refresh when leaving page
+function stopLiveRefresh() {
+    if (liveRefreshInterval) {
+        clearInterval(liveRefreshInterval);
+        console.log('⏹️ Auto-refresh stopped');
+    }
+}
+
+// Update initAttendancePage to start auto-refresh
+const originalInitAttendancePage = window.initAttendancePage;
+window.initAttendancePage = function() {
+    // Call original function
+    if (originalInitAttendancePage) {
+        originalInitAttendancePage();
+    }
+    
+    // Start auto-refresh
+    startLiveRefresh();
+};

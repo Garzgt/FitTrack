@@ -33,6 +33,46 @@ try {
     $stmt->execute();
     $attendanceRecords = $stmt->fetchAll(PDO::FETCH_ASSOC);
     
+
+
+
+
+ $liveQuery = "
+        SELECT 
+            u.id,
+            u.full_name,
+            u.email,
+            u.phone,
+            u.profile_picture,
+            mp.name as plan_name,
+            m.end_date as membership_expiry,
+            MAX(CASE WHEN a.check_type = 'checkin' THEN a.scan_time END) as checkin_time,
+            TIMESTAMPDIFF(MINUTE, MAX(CASE WHEN a.check_type = 'checkin' THEN a.scan_time END), NOW()) as minutes_in_gym
+        FROM users u
+        JOIN attendance a ON u.id = a.user_id
+        LEFT JOIN memberships m ON u.id = m.user_id AND m.status = 'active'
+        LEFT JOIN membership_plans mp ON m.plan_id = mp.id
+        WHERE DATE(a.scan_time) = CURDATE()
+        GROUP BY u.id, u.full_name, u.email, u.phone, u.profile_picture, mp.name, m.end_date
+        HAVING MAX(CASE WHEN a.check_type = 'checkin' THEN a.scan_time END) > 
+               COALESCE(MAX(CASE WHEN a.check_type = 'checkout' THEN a.scan_time END), '2000-01-01')
+        ORDER BY checkin_time DESC
+    ";
+    
+    $liveMembers = $conn->query($liveQuery)->fetchAll(PDO::FETCH_ASSOC);
+    
+    error_log("✅ Live members in gym: " . count($liveMembers));
+
+
+
+
+
+
+
+
+
+
+
     // Get statistics for today
     $statsQuery = "
         SELECT 
@@ -150,6 +190,96 @@ try {
             </div>
         </div>
     </div>
+
+
+    <!-- Live Gym Members Section -->
+    <div class="row g-3 mb-4" id="liveGymSection">
+        <div class="col-12">
+            <div class="live-panel">
+                <div class="panel-header">
+                    <div class="live-title-group">
+                        <h5 class="panel-title">
+                            <i class="bi bi-broadcast me-2"></i>Live - Members in Gym
+                        </h5>
+                        <span class="live-indicator">
+                            <span class="pulse"></span>
+                            <span class="live-text">LIVE</span>
+                        </span>
+                        <span class="live-count"><?= count($liveMembers) ?> inside</span>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-refresh-live" onclick="refreshLiveMembers()">
+                            <i class="bi bi-arrow-clockwise"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <?php if (empty($liveMembers)): ?>
+                    <div class="empty-live-state">
+                        <i class="bi bi-people"></i>
+                        <p>No members currently in the gym</p>
+                        <small>Members will appear here when they check in</small>
+                    </div>
+                <?php else: ?>
+                    <div class="live-members-grid">
+                        <?php foreach ($liveMembers as $member): 
+                            $hours = floor($member['minutes_in_gym'] / 60);
+                            $mins = $member['minutes_in_gym'] % 60;
+                            $duration = $hours > 0 ? "{$hours}h {$mins}m" : "{$mins}m";
+                        ?>
+                            <div class="live-member-card" data-member-id="<?= $member['id'] ?>">
+                                <div class="live-member-header">
+                                    <div class="member-avatar">
+                                        <?php if (!empty($member['profile_picture'])): ?>
+                                            <img src="data:image/jpeg;base64,<?= base64_encode($member['profile_picture']) ?>" alt="<?= htmlspecialchars($member['full_name']) ?>">
+                                        <?php else: ?>
+                                            <div class="avatar-placeholder">
+                                                <?= strtoupper(substr($member['full_name'], 0, 1)) ?>
+                                            </div>
+                                        <?php endif; ?>
+                                        <span class="online-badge"></span>
+                                    </div>
+                                    <div class="member-main-info">
+                                        <h6 class="member-name"><?= htmlspecialchars($member['full_name']) ?></h6>
+                                        <p class="member-plan"><?= htmlspecialchars($member['plan_name'] ?? 'No Plan') ?></p>
+                                    </div>
+                                </div>
+
+                                <div class="live-member-stats">
+                                    <div class="stat-item-small">
+                                        <i class="bi bi-clock-history text-info"></i>
+                                        <div class="stat-details">
+                                            <span class="stat-label-small">Check-in</span>
+                                            <span class="stat-value-small"><?= date('g:i A', strtotime($member['checkin_time'])) ?></span>
+                                        </div>
+                                    </div>
+                                    <div class="stat-item-small">
+                                        <i class="bi bi-hourglass-split text-warning"></i>
+                                        <div class="stat-details">
+                                            <span class="stat-label-small">Duration</span>
+                                            <span class="stat-value-small"><?= $duration ?></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="live-member-footer">
+                                    <button class="btn btn-sm btn-outline-info" onclick="viewMemberActivity(<?= $member['id'] ?>)">
+                                        <i class="bi bi-activity"></i> Activity
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="viewMemberProfile(<?= $member['id'] ?>)">
+                                        <i class="bi bi-person"></i> Profile
+                                    </button>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+
+
+
 
     <!-- Attendance Trend Chart -->
     <div class="row g-3 mb-4">
