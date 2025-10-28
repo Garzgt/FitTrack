@@ -87,24 +87,68 @@ function loadAdminSection(section) {
             }
 
             // ATTENDANCE
-            if (section === 'attendance') {
-                const oldScript = document.getElementById('attendance-js');
+if (section === 'attendance') {
+    const oldScript = document.getElementById('attendance-js');
+    if (oldScript) oldScript.remove();
+
+    const script = document.createElement('script');
+    script.src = 'section/script/attendance.js';
+    script.id = 'attendance-js';
+    script.onload = function() {
+        if (typeof window.initAttendancePage === 'function') {
+            window.initAttendancePage();
+        }
+    };
+    document.body.appendChild(script);
+}
+            // REPORTS
+            if (section === 'reports') {
+                const oldScript = document.getElementById('reports-js');
                 if (oldScript) oldScript.remove();
 
                 const script = document.createElement('script');
-                script.src = 'section/script/attendance.js';
-                script.id = 'attendance-js';
+                script.src = 'section/script/reports.js';
+                script.id = 'reports-js';
                 script.onload = function() {
-                    if (typeof window.initAttendancePage === 'function') {
-                        window.initAttendancePage();
+                    if (typeof window.initReportsPage === 'function') {
+                        window.initReportsPage();
                     }
                 };
                 document.body.appendChild(script);
             }
+
+            // SETTINGS
+            if (section === 'settings') {
+                const oldScript = document.getElementById('settings-js');
+                if (oldScript) oldScript.remove();
+
+                const script = document.createElement('script');
+                script.src = 'section/script/settings.js';
+                script.id = 'settings-js';
+                script.onload = function() {
+                    if (typeof window.initSettingsPage === 'function') {
+                        window.initSettingsPage();
+                    }
+                };
+                document.body.appendChild(script);
+            }
+        })
+        .catch(error => {
+            console.error('Error loading section:', error);
+            const mainContent = document.getElementById('admin-main-content');
+            mainContent.innerHTML = `
+                <div class="container mt-5">
+                    <div class="alert alert-danger">
+                        <h4><i class="bi bi-exclamation-triangle"></i> Error Loading Section</h4>
+                        <p>Failed to load the requested page. Please try again.</p>
+                        <button class="btn btn-primary" onclick="location.reload()">
+                            <i class="bi bi-arrow-clockwise"></i> Reload Page
+                        </button>
+                    </div>
+                </div>
+            `;
         });
 }
-
-// Rest of your code remains the same...
 
 // Set active nav link
 function setActiveAdminNav(section) {

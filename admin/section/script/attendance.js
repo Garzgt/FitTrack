@@ -1,6 +1,178 @@
-// Global variables - Use window object to avoid redeclaration errors
-if (!window.attendanceCharts) {
-    window.attendanceCharts = {};
+// Initialize attendance page
+window.initAttendancePage = function() {
+    console.log('📊 Initializing attendance page...');
+    
+    // Initialize chart
+    initAttendanceChart();
+    
+    // Search functionality
+    const searchInput = document.getElementById('searchAttendance');
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            filterAttendanceTable();
+        });
+    }
+    
+    // Filter type change
+    const filterType = document.getElementById('filterType');
+    if (filterType) {
+        filterType.addEventListener('change', function() {
+            filterAttendanceTable();
+        });
+    }
+    
+    // Upload area click handler
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('qr_image');
+    
+    if (uploadArea && fileInput) {
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        fileInput.addEventListener('change', function(e) {
+            handleFileSelect(e);
+        });
+        
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#ff7f50';
+        });
+        
+        uploadArea.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#44474b';
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#44474b';
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                handleFileSelect({ target: fileInput });
+            }
+        });
+    }
+    
+    // Form submission
+    const uploadForm = document.getElementById('uploadQRForm');
+    if (uploadForm) {
+        uploadForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            submitQRUpload(new FormData(this));
+        });
+    }
+    
+    console.log('✅ Attendance page initialized');
+};
+
+// Initialize attendance trend chart
+function initAttendanceChart() {
+    const trendDiv = document.getElementById('attendance-trend-data');
+    if (!trendDiv) return;
+    
+    const labels = JSON.parse(trendDiv.getAttribute('data-labels') || '[]');
+    const values = JSON.parse(trendDiv.getAttribute('data-values') || '[]');
+    
+    const ctx = document.getElementById('attendanceTrendChart');
+    if (!ctx) return;
+    
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels.map(date => {
+                const d = new Date(date);
+                return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            }),
+            datasets: [{
+                label: 'Daily Check-ins',
+                data: values,
+                borderColor: '#ff7f50',
+                backgroundColor: 'rgba(255, 127, 80, 0.1)',
+                borderWidth: 3,
+                tension: 0.4,
+                fill: true,
+                pointRadius: 5,
+                pointHoverRadius: 7,
+                pointBackgroundColor: '#ff7f50',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true,
+                    labels: {
+                        color: '#fff',
+                        font: { size: 12 }
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(0,0,0,0.8)',
+                    titleColor: '#fff',
+                    bodyColor: '#fff',
+                    borderColor: '#ff7f50',
+                    borderWidth: 1
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: '#888',
+                        stepSize: 1
+                    },
+                    grid: {
+                        color: 'rgba(255,255,255,0.1)'
+                    }
+                },
+                x: {
+                    ticks: {
+                        color: '#888'
+                    },
+                    grid: {
+                        color: 'rgba(255,255,255,0.1)'
+                    }
+                }
+            }
+        }
+    });
+    
+    console.log('✅ Attendance chart initialized');
+}
+
+// Filter attendance table
+function filterAttendanceTable() {
+    const searchValue = document.getElementById('searchAttendance').value.toLowerCase();
+    const filterType = document.getElementById('filterType').value;
+    const rows = document.querySelectorAll('#attendanceTable tbody tr');
+    
+    let visibleCount = 0;
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        const type = row.getAttribute('data-type');
+        
+        const matchesSearch = text.includes(searchValue);
+        const matchesType = !filterType || type === filterType;
+        
+        if (matchesSearch && matchesType) {
+            row.style.display = '';
+            visibleCount++;
+        } else {
+            row.style.display = 'none';
+        }
+    });
+    
+    // Update count
+    const countEl = document.getElementById('recordCount');
+    if (countEl) {
+        countEl.textContent = visibleCount;
+    }
+    
+    console.log(`🔍 Filtered: ${visibleCount} records shown`);
 }
 
 // Refresh attendance page
@@ -13,51 +185,73 @@ window.refreshAttendance = function() {
     }
 };
 
-// Show QR Codes Modal
-window.showQRCodes = function() {
-    console.log('📱 Opening QR codes modal...');
-    const modal = new bootstrap.Modal(document.getElementById('qrModal'));
+// Upload QR Code
+window.uploadQRCode = function(type) {
+    console.log('📤 Opening upload modal for:', type);
+    
+    document.getElementById('uploadQRForm').reset();
+    document.getElementById('qr_type').value = type;
+    document.getElementById('qr_type_display').value = type === 'checkin' ? 'Check-in' : 'Check-out';
+    document.getElementById('imagePreview').style.display = 'none';
+    document.getElementById('uploadArea').style.display = 'block';
+    
+    const modal = new bootstrap.Modal(document.getElementById('uploadQRModal'));
     modal.show();
 };
 
-// Upload QR Code
-window.uploadQRCode = function(type, input) {
-    const file = input.files[0];
+// Handle file select
+function handleFileSelect(e) {
+    const file = e.target.files[0];
     if (!file) return;
     
     // Validate file type
-    const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg'];
-    if (!allowedTypes.includes(file.type)) {
+    if (!file.type.match('image.*')) {
         Swal.fire({
-            title: 'Invalid File!',
-            text: 'Please upload an image file (PNG, JPG, JPEG)',
+            title: 'Invalid File',
+            text: 'Please select an image file',
             icon: 'error',
             confirmButtonColor: '#e74c3c',
             background: '#18191c',
             color: '#fff'
         });
-        input.value = '';
         return;
     }
     
-    // Validate file size (max 5MB)
-    if (file.size > 5 * 1024 * 1024) {
+    // Validate file size (2MB)
+    if (file.size > 2 * 1024 * 1024) {
         Swal.fire({
-            title: 'File Too Large!',
-            text: 'Please upload an image smaller than 5MB',
+            title: 'File Too Large',
+            text: 'Please select an image smaller than 2MB',
             icon: 'error',
             confirmButtonColor: '#e74c3c',
             background: '#18191c',
             color: '#fff'
         });
-        input.value = '';
         return;
     }
     
-    // Show loading
+    // Show preview
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        document.getElementById('previewImg').src = e.target.result;
+        document.getElementById('imagePreview').style.display = 'block';
+        document.getElementById('uploadArea').style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+}
+
+// Remove image
+window.removeImage = function() {
+    document.getElementById('qr_image').value = '';
+    document.getElementById('imagePreview').style.display = 'none';
+    document.getElementById('uploadArea').style.display = 'block';
+};
+
+// Submit QR upload
+function submitQRUpload(formData) {
     Swal.fire({
         title: 'Uploading...',
-        html: `Uploading <strong>${type.toUpperCase()}</strong> QR code`,
+        text: 'Please wait',
         allowOutsideClick: false,
         background: '#18191c',
         color: '#fff',
@@ -66,12 +260,6 @@ window.uploadQRCode = function(type, input) {
         }
     });
     
-    // Create form data
-    const formData = new FormData();
-    formData.append('qr_image', file);
-    formData.append('type', type);
-    
-    // Upload via AJAX
     fetch('../api/upload_qr.php', {
         method: 'POST',
         body: formData
@@ -81,18 +269,18 @@ window.uploadQRCode = function(type, input) {
         if (data.success) {
             Swal.fire({
                 title: 'Success!',
-                html: `<strong>${type.toUpperCase()}</strong> QR code uploaded successfully!`,
+                text: 'QR code uploaded successfully',
                 icon: 'success',
                 confirmButtonColor: '#27ae60',
                 background: '#18191c',
                 color: '#fff'
             }).then(() => {
-                // Reload to show new QR
+                bootstrap.Modal.getInstance(document.getElementById('uploadQRModal')).hide();
                 refreshAttendance();
             });
         } else {
             Swal.fire({
-                title: 'Upload Failed!',
+                title: 'Error!',
                 text: data.message || 'Failed to upload QR code',
                 icon: 'error',
                 confirmButtonColor: '#e74c3c',
@@ -102,7 +290,7 @@ window.uploadQRCode = function(type, input) {
         }
     })
     .catch(error => {
-        console.error('Upload error:', error);
+        console.error('Error:', error);
         Swal.fire({
             title: 'Error!',
             text: 'Network error occurred',
@@ -111,218 +299,41 @@ window.uploadQRCode = function(type, input) {
             background: '#18191c',
             color: '#fff'
         });
-    })
-    .finally(() => {
-        input.value = '';
     });
+}
+
+// Download QR
+window.downloadQR = function(qrId, type) {
+    window.location.href = `../api/get_qr.php?id=${qrId}&download=1`;
 };
 
-// Download QR Image
-window.downloadQRImage = function(type) {
-    console.log('📥 Downloading', type, 'QR code...');
-    
-    const img = document.getElementById(type + 'QRImage');
-    if (!img) {
-        Swal.fire({
-            title: 'Error!',
-            text: `${type.toUpperCase()} QR code not found. Please upload it first.`,
-            icon: 'error',
-            confirmButtonColor: '#e74c3c',
-            background: '#18191c',
-            color: '#fff'
-        });
-        return;
-    }
-    
-    // Create download link
-    const link = document.createElement('a');
-    link.href = img.src;
-    link.download = `fittrack-${type}-qr-code.png`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    
-    Swal.fire({
-        title: 'Downloaded!',
-        text: `${type.toUpperCase()} QR code downloaded successfully`,
-        icon: 'success',
-        timer: 2000,
-        showConfirmButton: false,
-        background: '#18191c',
-        color: '#fff'
-    });
-};
-
-// Print QR Code
-window.printQR = function(type) {
-    console.log('🖨️ Printing', type, 'QR code...');
-    
-    const img = document.getElementById(type + 'QRImage');
-    if (!img) {
-        Swal.fire({
-            title: 'Error!',
-            text: `${type.toUpperCase()} QR code not found`,
-            icon: 'error',
-            confirmButtonColor: '#e74c3c',
-            background: '#18191c',
-            color: '#fff'
-        });
-        return;
-    }
-    
-    // Create print window
-    const printWindow = window.open('', '', 'width=800,height=600');
-    const bgColor = type === 'checkin' ? '#27ae60' : '#ff7f50';
-    const title = type === 'checkin' ? 'CHECK-IN' : 'CHECK-OUT';
-    
-    printWindow.document.write(`
-        <!DOCTYPE html>
-        <html>
-            <head>
-                <title>FitTrack - ${title} QR Code</title>
-                <style>
-                    * {
-                        margin: 0;
-                        padding: 0;
-                        box-sizing: border-box;
-                    }
-                    body {
-                        font-family: Arial, sans-serif;
-                        padding: 40px;
-                        text-align: center;
-                        background: #f8f9fa;
-                    }
-                    .container {
-                        max-width: 600px;
-                        margin: 0 auto;
-                        background: white;
-                        padding: 40px;
-                        border-radius: 20px;
-                        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
-                    }
-                    h1 {
-                        color: ${bgColor};
-                        margin-bottom: 10px;
-                        font-size: 2.5rem;
-                        text-transform: uppercase;
-                        letter-spacing: 2px;
-                    }
-                    .subtitle {
-                        color: #666;
-                        margin-bottom: 30px;
-                        font-size: 1.2rem;
-                    }
-                    .qr-wrapper {
-                        display: inline-block;
-                        padding: 30px;
-                        background: white;
-                        border: 8px solid ${bgColor};
-                        border-radius: 20px;
-                        margin: 20px 0;
-                    }
-                    img {
-                        display: block;
-                        width: 400px;
-                        height: 400px;
-                    }
-                    .instructions {
-                        margin-top: 30px;
-                        font-size: 1.1rem;
-                        color: #666;
-                        line-height: 1.6;
-                    }
-                    .footer {
-                        margin-top: 30px;
-                        padding-top: 20px;
-                        border-top: 2px solid #eee;
-                        color: #999;
-                        font-size: 0.9rem;
-                    }
-                    @media print {
-                        body { 
-                            background: white;
-                            padding: 20px;
-                        }
-                        .container {
-                            box-shadow: none;
-                        }
-                    }
-                </style>
-            </head>
-            <body>
-                <div class="container">
-                    <h1>🏋️ ${title}</h1>
-                    <div class="subtitle">FitTrack Gym Attendance</div>
-                    <div class="qr-wrapper">
-                        <img src="${img.src}" alt="${title} QR Code">
-                    </div>
-                    <div class="instructions">
-                        📱 Scan this QR code to <strong>${type === 'checkin' ? 'check in when entering' : 'check out when leaving'}</strong> the gym
-                    </div>
-                    <div class="footer">
-                        FitTrack Gym Management System<br>
-                        Printed on ${new Date().toLocaleDateString()}
-                    </div>
-                </div>
-            </body>
-        </html>
-    `);
-    printWindow.document.close();
-    
-    // Auto print after load
-    printWindow.onload = function() {
-        setTimeout(() => {
-            printWindow.print();
-            setTimeout(() => printWindow.close(), 500);
-        }, 500);
-    };
-};
-
-// Delete QR Code
-window.deleteQR = function(type) {
-    console.log('🗑️ Deleting', type, 'QR code...');
-    
+// Delete QR
+window.deleteQR = function(qrId, type) {
     Swal.fire({
         title: 'Delete QR Code?',
-        html: `Are you sure you want to delete the <strong>${type.toUpperCase()}</strong> QR code?`,
+        text: `This will remove the ${type} QR code. Members won't be able to scan it anymore.`,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#e74c3c',
-        cancelButtonColor: '#6c757d',
+        cancelButtonColor: '#23252a',
         confirmButtonText: 'Yes, delete it',
-        cancelButtonText: 'Cancel',
         background: '#18191c',
         color: '#fff'
     }).then((result) => {
         if (result.isConfirmed) {
-            // Show loading
-            Swal.fire({
-                title: 'Deleting...',
-                text: 'Please wait',
-                allowOutsideClick: false,
-                background: '#18191c',
-                color: '#fff',
-                didOpen: () => {
-                    Swal.showLoading();
-                }
-            });
-            
-            // Delete via AJAX
             fetch('../api/delete_qr.php', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
                 },
-                body: new URLSearchParams({
-                    type: type
-                })
+                body: new URLSearchParams({ qr_id: qrId })
             })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
                     Swal.fire({
                         title: 'Deleted!',
-                        text: `${type.toUpperCase()} QR code has been deleted`,
+                        text: 'QR code has been deleted',
                         icon: 'success',
                         confirmButtonColor: '#27ae60',
                         background: '#18191c',
@@ -342,7 +353,7 @@ window.deleteQR = function(type) {
                 }
             })
             .catch(error => {
-                console.error('Delete error:', error);
+                console.error('Error:', error);
                 Swal.fire({
                     title: 'Error!',
                     text: 'Network error occurred',
@@ -356,224 +367,115 @@ window.deleteQR = function(type) {
     });
 };
 
-// Export Attendance
-window.exportAttendance = function() {
-    console.log('📥 Exporting attendance...');
+// View attendance details
+window.viewAttendanceDetails = function(attendanceId) {
+    const modal = new bootstrap.Modal(document.getElementById('attendanceDetailsModal'));
+    const content = document.getElementById('attendanceDetailsContent');
     
+    content.innerHTML = `
+        <div class="text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    `;
+    
+    modal.show();
+    
+    fetch(`../api/get_attendance_details.php?id=${attendanceId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const att = data.attendance;
+                content.innerHTML = `
+                    <div class="detail-section">
+                        <h6><i class="bi bi-person-circle"></i> Member Information</h6>
+                        <div class="detail-row">
+                            <span class="detail-label">Name:</span>
+                            <span class="detail-value">${att.full_name}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Email:</span>
+                            <span class="detail-value">${att.email}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Phone:</span>
+                            <span class="detail-value">${att.phone || 'N/A'}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h6><i class="bi bi-clock-history"></i> Attendance Information</h6>
+                        <div class="detail-row">
+                            <span class="detail-label">Type:</span>
+                            <span class="detail-value">
+                                <span class="badge-type badge-${att.check_type === 'checkin' ? 'checkin' : 'checkout'}">
+                                    ${att.check_type === 'checkin' ? 'Check-in' : 'Check-out'}
+                                </span>
+                            </span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Date:</span>
+                            <span class="detail-value">${new Date(att.scan_time).toLocaleDateString()}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Time:</span>
+                            <span class="detail-value">${new Date(att.scan_time).toLocaleTimeString()}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">QR Value:</span>
+                            <span class="detail-value">${att.qr_code_value}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h6><i class="bi bi-card-checklist"></i> Membership Status</h6>
+                        <div class="detail-row">
+                            <span class="detail-label">Plan:</span>
+                            <span class="detail-value">${att.plan_name || 'No Active Plan'}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Status:</span>
+                            <span class="detail-value">
+                                <span class="badge bg-${att.membership_status === 'active' ? 'success' : 'secondary'}">
+                                    ${att.membership_status || 'Inactive'}
+                                </span>
+                            </span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                content.innerHTML = `<div class="alert alert-danger">${data.message}</div>`;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            content.innerHTML = `<div class="alert alert-danger">Failed to load attendance details</div>`;
+        });
+};
+
+// Export attendance
+window.exportAttendance = function() {
     Swal.fire({
         title: 'Export Attendance',
-        html: `
-            <div class="text-start">
-                <p class="mb-3">Select export format:</p>
-                <button class="btn btn-outline-light w-100 mb-2" onclick="exportAs('csv')">
-                    <i class="bi bi-file-earmark-spreadsheet me-2"></i>Export as CSV
-                </button>
-                <button class="btn btn-outline-light w-100 mb-2" onclick="exportAs('excel')">
-                    <i class="bi bi-file-earmark-excel me-2"></i>Export as Excel
-                </button>
-                <button class="btn btn-outline-light w-100" onclick="exportAs('pdf')">
-                    <i class="bi bi-file-earmark-pdf me-2"></i>Export as PDF
-                </button>
-            </div>
-        `,
-        showConfirmButton: false,
-        showCloseButton: true,
+        text: 'This will download all attendance records as CSV',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: '<i class="bi bi-file-earmark-excel"></i> Export CSV',
+        cancelButtonText: 'Cancel',
+        confirmButtonColor: '#27ae60',
         background: '#18191c',
         color: '#fff'
-    });
-};
-
-// Export as format
-window.exportAs = function(format) {
-    console.log('📤 Exporting as:', format);
-    
-    Swal.fire({
-        title: 'Processing...',
-        text: `Exporting attendance as ${format.toUpperCase()}`,
-        allowOutsideClick: false,
-        background: '#18191c',
-        color: '#fff',
-        didOpen: () => {
-            Swal.showLoading();
+    }).then((result) => {
+        if (result.isConfirmed) {
+            window.location.href = `../api/export_attendance.php`;
         }
     });
-    
-    // Create download link
-    const link = document.createElement('a');
-    link.href = `../api/export_attendance.php?format=${format}`;
-    link.download = `attendance-report-${Date.now()}.${format}`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    
-    setTimeout(() => {
-        Swal.fire({
-            title: 'Exported!',
-            text: `Attendance exported as ${format.toUpperCase()}`,
-            icon: 'success',
-            confirmButtonColor: '#27ae60',
-            background: '#18191c',
-            color: '#fff'
-        });
-    }, 1000);
 };
-
-// Initialize attendance page
-window.initAttendancePage = function() {
-    console.log('📋 Initializing attendance page...');
-    
-    // Get chart data
-    const chartDataEl = document.getElementById('attendance-chart-data');
-    if (chartDataEl) {
-        const hourlyValues = JSON.parse(chartDataEl.getAttribute('data-hourly-values') || '[]');
-        const hourlyLabels = JSON.parse(chartDataEl.getAttribute('data-hourly-labels') || '[]');
-        
-        initHourlyAttendanceChart(hourlyValues, hourlyLabels);
-    }
-    
-    // Search functionality
-    const searchInput = document.getElementById('searchAttendance');
-    if (searchInput) {
-        const newSearchInput = searchInput.cloneNode(true);
-        searchInput.parentNode.replaceChild(newSearchInput, searchInput);
-        
-        newSearchInput.addEventListener('input', function() {
-            const searchValue = this.value.toLowerCase().trim();
-            const tableRows = document.querySelectorAll('#attendanceTable tbody tr');
-            
-            let visibleCount = 0;
-            tableRows.forEach(row => {
-                const text = row.textContent.toLowerCase();
-                if (text.includes(searchValue)) {
-                    row.style.display = '';
-                    visibleCount++;
-                } else {
-                    row.style.display = 'none';
-                }
-            });
-            
-            console.log(`🔍 Search results: ${visibleCount} records found`);
-        });
-        
-        console.log('✅ Search functionality initialized');
-    }
-    
-    // Filter buttons
-    const filterButtons = document.querySelectorAll('.btn-filter');
-    filterButtons.forEach(btn => {
-        btn.addEventListener('click', function() {
-            const filter = this.getAttribute('data-filter');
-            const currentUrl = new URL(window.location.href);
-            currentUrl.searchParams.set('date', filter);
-            window.history.pushState({}, '', currentUrl);
-            refreshAttendance();
-        });
-    });
-    
-    console.log('✅ Attendance page initialized successfully');
-};
-
-// Initialize Hourly Attendance Chart
-function initHourlyAttendanceChart(data, labels) {
-    const ctx = document.getElementById('hourlyAttendanceChart');
-    if (!ctx) return;
-    
-    // Destroy existing chart if it exists
-    if (window.attendanceCharts.hourly) {
-        window.attendanceCharts.hourly.destroy();
-    }
-    
-    window.attendanceCharts.hourly = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: labels,
-            datasets: [{
-                label: 'Attendance',
-                data: data,
-                backgroundColor: function(context) {
-                    const gradient = context.chart.ctx.createLinearGradient(0, 0, 0, 400);
-                    gradient.addColorStop(0, 'rgba(52, 152, 219, 0.3)');
-                    gradient.addColorStop(1, 'rgba(52, 152, 219, 0.05)');
-                    return gradient;
-                },
-                borderColor: '#3498db',
-                borderWidth: 3,
-                fill: true,
-                tension: 0.4,
-                pointRadius: 4,
-                pointBackgroundColor: '#3498db',
-                pointBorderColor: '#fff',
-                pointBorderWidth: 2,
-                pointHoverRadius: 6,
-                pointHoverBackgroundColor: '#3498db',
-                pointHoverBorderColor: '#fff',
-                pointHoverBorderWidth: 3
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: true,
-            plugins: {
-                legend: {
-                    display: false
-                },
-                tooltip: {
-                    backgroundColor: '#18191c',
-                    titleColor: '#fff',
-                    bodyColor: '#fff',
-                    borderColor: '#3498db',
-                    borderWidth: 2,
-                    padding: 12,
-                    displayColors: false,
-                    callbacks: {
-                        label: function(context) {
-                            return context.parsed.y + ' scans';
-                        }
-                    }
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        color: '#888',
-                        stepSize: 1
-                    },
-                    grid: {
-                        color: '#2a2c30',
-                        borderColor: '#44474b'
-                    }
-                },
-                x: {
-                    ticks: {
-                        color: '#888',
-                        maxRotation: 45,
-                        minRotation: 45
-                    },
-                    grid: {
-                        color: '#2a2c30',
-                        borderColor: '#44474b'
-                    }
-                }
-            },
-            animation: {
-                duration: 2000,
-                easing: 'easeInOutQuart'
-            }
-        }
-    });
-    
-    console.log('✅ Hourly attendance chart initialized');
-}
 
 // Auto-initialize
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', window.initAttendancePage);
 } else {
-    // Small delay to ensure DOM is fully ready
-    setTimeout(() => {
-        if (typeof window.initAttendancePage === 'function') {
-            window.initAttendancePage();
-        }
-    }, 100);
+    window.initAttendancePage();
 }

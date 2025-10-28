@@ -9,54 +9,86 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $type = $_POST['type'] ?? '';
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    exit;
+}
+
+try {
+    $type = $_POST['qr_type'] ?? '';
+    $value = trim($_POST['qr_value'] ?? '');
     
-    if (!in_array($type, ['checkin', 'checkout'])) {
-        echo json_encode(['success' => false, 'message' => 'Invalid type']);
-        exit;
+    if (empty($type) || empty($value)) {
+        throw new Exception('QR type and value are required');
     }
     
-    if (!isset($_FILES['qr_image'])) {
-        echo json_encode(['success' => false, 'message' => 'No file uploaded']);
-        exit;
+    if (!in_array($type, ['checkin', 'checkout'])) {
+        throw new Exception('Invalid QR type');
+    }
+    
+    if (!isset($_FILES['qr_image']) || $_FILES['qr_image']['error'] !== UPLOAD_ERR_OK) {
+        throw new Exception('Please select a valid image file');
     }
     
     $file = $_FILES['qr_image'];
+    $allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
     
-    // Validate file
-    $allowedTypes = ['image/png', 'image/jpeg', 'image/jpg'];
     if (!in_array($file['type'], $allowedTypes)) {
-        echo json_encode(['success' => false, 'message' => 'Invalid file type. Only PNG and JPG allowed.']);
-        exit;
+        throw new Exception('Invalid file type. Only JPG, PNG, and GIF are allowed');
     }
     
-    // Check file size (5MB max)
-    if ($file['size'] > 5 * 1024 * 1024) {
-        echo json_encode(['success' => false, 'message' => 'File too large. Maximum 5MB.']);
-        exit;
+    if ($file['size'] > 2 * 1024 * 1024) {
+        throw new Exception('File size exceeds 2MB limit');
     }
     
-    // Create QR codes directory if not exists
-    $uploadDir = '../admin/qr_codes/';
-    if (!file_exists($uploadDir)) {
-        mkdir($uploadDir, 0755, true);
-    }
+    // Read file content
+    $imageData = file_get_contents($file['tmp_name']);
     
-    // Set filename
-    $filename = $type . '.png';
-    $destination = $uploadDir . $filename;
+    // Check if QR with this type already exists
+    $checkStmt = $conn->prepare("SELECT id FROM qr_codes WHERE type = ?");
+    $checkStmt->execute([$type]);
+    $existing = $checkStmt->fetch();
     
-    // Move uploaded file
-    if (move_uploaded_file($file['tmp_name'], $destination)) {
-        echo json_encode([
-            'success' => true, 
-            'message' => 'QR code uploaded successfully',
-            'filename' => $filename
+    if ($existing) {
+        // Update existing
+        $stmt = $conn->prepare("
+            UPDATE qr_codes 
+            SET qr_image = ?, qr_value = ?, image_name = ?, file_size = ?, 
+                mime_type = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE type = ?
+        ");
+        $stmt->execute([
+            $imageData,
+            $value,
+            $file['name'],
+            $file['size'],
+            $file['type'],
+            $type
         ]);
     } else {
-        echo json_encode(['success' => false, 'message' => 'Failed to save file']);
+        // Insert new
+        $stmt = $conn->prepare("
+            INSERT INTO qr_codes (type, qr_image, qr_value, image_name, file_size, mime_type)
+            VALUES (?, ?, ?, ?, ?, ?)
+        ");
+        $stmt->execute([
+            $type,
+            $imageData,
+            $value,
+            $file['name'],
+            $file['size'],
+            $file['type']
+        ]);
     }
-} else {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    
+    echo json_encode([
+        'success' => true,
+        'message' => 'QR code uploaded successfully'
+    ]);
+    
+} catch (Exception $e) {
+    echo json_encode([
+        'success' => false,
+        'message' => $e->getMessage()
+    ]);
 }

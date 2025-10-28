@@ -1,4 +1,4 @@
-    <?php
+<?php
     session_start();
     if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
         // Not logged in as admin, redirect to login page
@@ -21,6 +21,11 @@
     <link rel="stylesheet" href="index_admin.css">
     <link rel="stylesheet" href="section/style/dashboard.css">
     <link rel="stylesheet" href="section/style/members.css">
+    <link rel="stylesheet" href="section/style/payments.css">
+    <link rel="stylesheet" href="section/style/plans.css">
+    <link rel="stylesheet" href="section/style/attendance.css">
+    <link rel="stylesheet" href="section/style/reports.css">
+    <link rel="stylesheet" href="section/style/settings.css">
 </head>
 <body>
     <!-- Navbar/Header -->
@@ -77,6 +82,11 @@
     <script src="index_admin.js"></script>
     <script src="section/script/dashboard.js"></script>
     <script src="section/script/members.js"></script>
+    <script src="section/script/payments.js"></script>
+    <script src="section/script/plans.js"></script>
+    <script src="section/script/attendance.js"></script>
+    <script src="section/script/reports.js"></script>
+    <script src="section/script/settings.js"></script>
 
 </body>
 </html>

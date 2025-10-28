@@ -9,25 +9,18 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $type = $_POST['type'] ?? '';
+try {
+    $qrId = $_POST['qr_id'] ?? 0;
     
-    if (!in_array($type, ['checkin', 'checkout'])) {
-        echo json_encode(['success' => false, 'message' => 'Invalid type']);
-        exit;
-    }
+    $stmt = $conn->prepare("DELETE FROM qr_codes WHERE id = ?");
+    $stmt->execute([$qrId]);
     
-    $filepath = '../admin/qr_codes/' . $type . '.png';
-    
-    if (file_exists($filepath)) {
-        if (unlink($filepath)) {
-            echo json_encode(['success' => true, 'message' => 'QR code deleted successfully']);
-        } else {
-            echo json_encode(['success' => false, 'message' => 'Failed to delete file']);
-        }
+    if ($stmt->rowCount() > 0) {
+        echo json_encode(['success' => true, 'message' => 'QR code deleted successfully']);
     } else {
-        echo json_encode(['success' => false, 'message' => 'QR code file not found']);
+        echo json_encode(['success' => false, 'message' => 'QR code not found']);
     }
-} else {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    
+} catch (Exception $e) {
+    echo json_encode(['success' => false, 'message' => $e->getMessage()]);
 }
