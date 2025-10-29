@@ -68,9 +68,454 @@ function initLoginScripts() {
         }
     });
 
+
+
+ const forgotLink = document.querySelector('.ft-login-forgot');
+    if (forgotLink) {
+        forgotLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            showForgotPasswordModal();
+        });
+    }
+
+    // Initialize forgot password handlers
+    initForgotPasswordHandlers();
+
+
+
+
+
+
     // ATTACH VERIFY FORM HANDLER HERE
     attachVerifyFormHandler();
 }
+
+
+// FORGOT PASSWORD HANDLERS
+function initForgotPasswordHandlers() {
+    // Step 1: Email submission
+    const forgotEmailForm = document.getElementById('ft-forgot-email-form');
+    if (forgotEmailForm) {
+        forgotEmailForm.addEventListener('submit', handleForgotEmailSubmit);
+    }
+
+    // Step 2: Code verification
+    const forgotVerifyForm = document.getElementById('ft-forgot-verify-form');
+    if (forgotVerifyForm) {
+        forgotVerifyForm.addEventListener('submit', handleForgotVerifySubmit);
+    }
+
+    // Step 3: Password reset
+    const forgotResetForm = document.getElementById('ft-forgot-reset-form');
+    if (forgotResetForm) {
+        forgotResetForm.addEventListener('submit', handleForgotResetSubmit);
+    }
+
+    // Resend code button
+    const resendBtn = document.getElementById('ft-resend-code');
+    if (resendBtn) {
+        resendBtn.addEventListener('click', handleResendCode);
+    }
+
+    // Show/hide password toggles
+    document.getElementById('ft-forgot-showpass1')?.addEventListener('click', function() {
+        togglePasswordVisibility('ft-forgot-new-password', this);
+    });
+
+    document.getElementById('ft-forgot-showpass2')?.addEventListener('click', function() {
+        togglePasswordVisibility('ft-forgot-confirm-password', this);
+    });
+
+    // Close button handlers
+    document.getElementById('ft-forgot-modal-close')?.addEventListener('click', function() {
+        closeForgotModals();
+    });
+
+    document.getElementById('ft-forgot-verify-close')?.addEventListener('click', function() {
+        closeForgotModals();
+    });
+
+    document.getElementById('ft-forgot-reset-close')?.addEventListener('click', function() {
+        closeForgotModals();
+    });
+
+    // Close on outside click
+    window.addEventListener('click', function(e) {
+        if (e.target.classList.contains('ft-forgot-modal') || 
+            e.target.classList.contains('ft-forgot-verify-modal') || 
+            e.target.classList.contains('ft-forgot-reset-modal')) {
+            closeForgotModals();
+        }
+    });
+}
+
+// Show forgot password modal
+function showForgotPasswordModal() {
+    document.getElementById('ft-forgot-modal').style.display = 'flex';
+    document.getElementById('ft-forgot-email').value = '';
+    document.getElementById('ft-forgot-email').focus();
+}
+
+// Close all forgot password modals
+function closeForgotModals() {
+    document.getElementById('ft-forgot-modal').style.display = 'none';
+    document.getElementById('ft-forgot-verify-modal').style.display = 'none';
+    document.getElementById('ft-forgot-reset-modal').style.display = 'none';
+}
+
+// Toggle password visibility helper
+function togglePasswordVisibility(inputId, button) {
+    const input = document.getElementById(inputId);
+    const icon = button.querySelector('i');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('bi-eye');
+        icon.classList.add('bi-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('bi-eye-slash');
+        icon.classList.add('bi-eye');
+    }
+}
+
+// Step 1: Send reset code to email
+function handleForgotEmailSubmit(e) {
+    e.preventDefault();
+    
+    const email = document.getElementById('ft-forgot-email').value.trim();
+    
+    if (!email) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Please enter your email address.',
+            confirmButtonColor: '#ff6600',
+            background: '#181818',
+            color: '#fff'
+        });
+        return;
+    }
+
+    // Show loading
+    Swal.fire({
+        title: 'Sending Code...',
+        text: 'Please wait',
+        allowOutsideClick: false,
+        showConfirmButton: false,
+        background: '#181818',
+        color: '#fff',
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+
+    fetch('api/forgot_password.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({ email: email })
+    })
+    .then(res => res.json())
+    .then(data => {
+        Swal.close();
+        
+        if (data.success) {
+            // Close email modal and show verify modal
+            document.getElementById('ft-forgot-modal').style.display = 'none';
+            document.getElementById('ft-forgot-verify-modal').style.display = 'flex';
+            document.getElementById('ft-forgot-verify-email').value = email;
+            document.getElementById('ft-forgot-email-display').textContent = email;
+            document.getElementById('ft-forgot-code').focus();
+            
+            Swal.fire({
+                icon: 'success',
+                title: 'Code Sent!',
+                text: data.message,
+                confirmButtonColor: '#ff6600',
+                background: '#181818',
+                color: '#fff',
+                timer: 3000
+            });
+        } else {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: data.message,
+                confirmButtonColor: '#ff6600',
+                background: '#181818',
+                color: '#fff'
+            });
+        }
+    })
+    .catch(error => {
+        console.error('Forgot password error:', error);
+        Swal.close();
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'A network error occurred. Please try again.',
+            confirmButtonColor: '#ff6600',
+            background: '#181818',
+            color: '#fff'
+        });
+    });
+}
+
+// Step 2: Verify code
+function handleForgotVerifySubmit(e) {
+    e.preventDefault();
+    
+    const email = document.getElementById('ft-forgot-verify-email').value;
+    const code = document.getElementById('ft-forgot-code').value.trim();
+    
+    if (!code) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Please enter the verification code.',
+            confirmButtonColor: '#ff6600',
+            background: '#181818',
+            color: '#fff'
+        });
+        return;
+    }
+
+    // Show loading
+    Swal.fire({
+        title: 'Verifying Code...',
+        text: 'Please wait',
+        allowOutsideClick: false,
+        showConfirmButton: false,
+        background: '#181818',
+        color: '#fff',
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+
+    fetch('api/verify_reset_code.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({ 
+            email: email, 
+            code: code 
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        Swal.close();
+        
+        if (data.success) {
+            // Close verify modal and show reset password modal
+            document.getElementById('ft-forgot-verify-modal').style.display = 'none';
+            document.getElementById('ft-forgot-reset-modal').style.display = 'flex';
+            document.getElementById('ft-forgot-reset-email').value = email;
+            document.getElementById('ft-forgot-reset-code').value = code;
+            document.getElementById('ft-forgot-new-password').focus();
+            
+            Swal.fire({
+                icon: 'success',
+                title: 'Code Verified!',
+                text: 'You can now reset your password.',
+                confirmButtonColor: '#ff6600',
+                background: '#181818',
+                color: '#fff',
+                timer: 2000
+            });
+        } else {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: data.message,
+                confirmButtonColor: '#ff6600',
+                background: '#181818',
+                color: '#fff'
+            });
+        }
+    })
+    .catch(error => {
+        console.error('Verify code error:', error);
+        Swal.close();
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'A network error occurred. Please try again.',
+            confirmButtonColor: '#ff6600',
+            background: '#181818',
+            color: '#fff'
+        });
+    });
+}
+
+// Step 3: Reset password
+function handleForgotResetSubmit(e) {
+    e.preventDefault();
+    
+    const email = document.getElementById('ft-forgot-reset-email').value;
+    const code = document.getElementById('ft-forgot-reset-code').value;
+    const newPassword = document.getElementById('ft-forgot-new-password').value;
+    const confirmPassword = document.getElementById('ft-forgot-confirm-password').value;
+    
+    if (newPassword !== confirmPassword) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Passwords do not match.',
+            confirmButtonColor: '#ff6600',
+            background: '#181818',
+            color: '#fff'
+        });
+        return;
+    }
+
+    if (newPassword.length < 6) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Password must be at least 6 characters long.',
+            confirmButtonColor: '#ff6600',
+            background: '#181818',
+            color: '#fff'
+        });
+        return;
+    }
+
+    // Show loading
+    Swal.fire({
+        title: 'Resetting Password...',
+        text: 'Please wait',
+        allowOutsideClick: false,
+        showConfirmButton: false,
+        background: '#181818',
+        color: '#fff',
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+
+    fetch('api/reset_password.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({ 
+            email: email, 
+            code: code,
+            new_password: newPassword,
+            confirm_password: confirmPassword
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        Swal.close();
+        
+        if (data.success) {
+            closeForgotModals();
+            
+            Swal.fire({
+                icon: 'success',
+                title: 'Password Reset!',
+                text: data.message,
+                confirmButtonColor: '#ff6600',
+                background: '#181818',
+                color: '#fff'
+            }).then(() => {
+                // Clear forms
+                document.getElementById('ft-forgot-reset-form').reset();
+            });
+        } else {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: data.message,
+                confirmButtonColor: '#ff6600',
+                background: '#181818',
+                color: '#fff'
+            });
+        }
+    })
+    .catch(error => {
+        console.error('Reset password error:', error);
+        Swal.close();
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'A network error occurred. Please try again.',
+            confirmButtonColor: '#ff6600',
+            background: '#181818',
+            color: '#fff'
+        });
+    });
+}
+
+// Resend code
+function handleResendCode() {
+    const email = document.getElementById('ft-forgot-verify-email').value;
+    
+    Swal.fire({
+        title: 'Resending Code...',
+        text: 'Please wait',
+        allowOutsideClick: false,
+        showConfirmButton: false,
+        background: '#181818',
+        color: '#fff',
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+
+    fetch('api/forgot_password.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({ email: email })
+    })
+    .then(res => res.json())
+    .then(data => {
+        Swal.close();
+        
+        Swal.fire({
+            icon: data.success ? 'success' : 'error',
+            title: data.success ? 'Code Sent!' : 'Error',
+            text: data.message,
+            confirmButtonColor: '#ff6600',
+            background: '#181818',
+            color: '#fff'
+        });
+    })
+    .catch(error => {
+        console.error('Resend error:', error);
+        Swal.close();
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Failed to resend code.',
+            confirmButtonColor: '#ff6600',
+            background: '#181818',
+            color: '#fff'
+        });
+    });
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // Load membership plans into the select dropdown
 function loadPlansDropdown() {

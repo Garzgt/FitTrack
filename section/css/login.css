@@ -336,3 +336,151 @@
 .ft-verify-modal {
     z-index: 20000 !important;
 }
+
+
+/* Forgot Password Modals */
+.ft-forgot-modal,
+.ft-forgot-verify-modal,
+.ft-forgot-reset-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(8px);
+    align-items: center;
+    justify-content: center;
+    animation: modalFadeIn 0.3s ease-out;
+}
+
+.ft-forgot-modal-content {
+    background: #23252a;
+    padding: 40px 35px;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 480px;
+    position: relative;
+    box-shadow: 0 0 40px rgba(255, 127, 80, 0.3);
+    border: 1px solid #2a2c30;
+    animation: modalSlideIn 0.3s ease-out;
+}
+
+@keyframes modalFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-50px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.ft-forgot-modal-close,
+.ft-forgot-verify-close,
+.ft-forgot-reset-close {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 32px;
+    font-weight: bold;
+    color: #aaa;
+    cursor: pointer;
+    transition: all 0.3s;
+    line-height: 1;
+}
+
+.ft-forgot-modal-close:hover,
+.ft-forgot-verify-close:hover,
+.ft-forgot-reset-close:hover {
+    color: #ff6600;
+    transform: rotate(90deg);
+}
+
+.ft-forgot-modal-content h4 {
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.5rem;
+}
+
+.ft-forgot-modal-content .text-muted {
+    color: #aaa !important;
+    font-size: 0.95rem;
+}
+
+.ft-forgot-modal-content #ft-forgot-email-display {
+    color: #ff7f50;
+    font-weight: 600;
+}
+
+.ft-forgot-modal-content .form-label {
+    color: #e0e0e0;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.ft-forgot-modal-content .form-control {
+    background: #2d2f33;
+    border: 1px solid #3a3d42;
+    color: #e0e0e0;
+    padding: 12px 15px;
+    border-radius: 10px;
+    font-size: 1rem;
+}
+
+.ft-forgot-modal-content .form-control:focus {
+    background: #3a3d42;
+    border-color: #ff6600;
+    color: #fff;
+    box-shadow: 0 0 0 0.2rem rgba(255, 102, 0, 0.25);
+}
+
+.ft-forgot-modal-content .form-control::placeholder {
+    color: #666;
+}
+
+.ft-forgot-modal-content .btn-link {
+    color: #aaa;
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+
+.ft-forgot-modal-content .btn-link:hover {
+    color: #ff6600;
+    text-decoration: underline;
+}
+
+/* Password show/hide icon for forgot password modals */
+.ft-forgot-modal-content .position-relative .ft-login-showpass {
+    position: absolute;
+    right: 12px;
+    top: 38px;
+    cursor: pointer;
+    color: #aaa;
+    font-size: 1.2rem;
+    transition: color 0.3s;
+}
+
+.ft-forgot-modal-content .position-relative .ft-login-showpass:hover {
+    color: #ff6600;
+}
+
+/* Responsive */
+@media (max-width: 576px) {
+    .ft-forgot-modal-content {
+        padding: 30px 25px;
+        max-width: 95%;
+    }
+
+    .ft-forgot-modal-content h4 {
+        font-size: 1.3rem;
+    }
+}
