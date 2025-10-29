@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => '__root__',
-        'pretty_version' => 'dev-Main',
-        'version' => 'dev-Main',
-        'reference' => 'ca7de019dcf8d41265f851649dc68a4c1c6c24f7',
+        'pretty_version' => 'dev-10/29',
+        'version' => 'dev-10/29',
+        'reference' => 'de3f90389bd1a43e8118f6a689e2c232606dd125',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,9 +11,9 @@
     ),
     'versions' => array(
         '__root__' => array(
-            'pretty_version' => 'dev-Main',
-            'version' => 'dev-Main',
-            'reference' => 'ca7de019dcf8d41265f851649dc68a4c1c6c24f7',
+            'pretty_version' => 'dev-10/29',
+            'version' => 'dev-10/29',
+            'reference' => 'de3f90389bd1a43e8118f6a689e2c232606dd125',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
@@ -42,6 +42,15 @@
             'replaced' => array(
                 0 => '*',
             ),
+        ),
+        'setasign/fpdf' => array(
+            'pretty_version' => '1.8.6',
+            'version' => '1.8.6.0',
+            'reference' => '0838e0ee4925716fcbbc50ad9e1799b5edfae0a0',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../setasign/fpdf',
+            'aliases' => array(),
+            'dev_requirement' => false,
         ),
         'starkbank/ecdsa' => array(
             'pretty_version' => '0.0.5',

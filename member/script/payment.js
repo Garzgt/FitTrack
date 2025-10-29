@@ -21,7 +21,7 @@ function initPaymentQR() {
         const paymentIdValue = paymentId.value;
         const qrText = `PAYMENT_ID:${paymentIdValue.padStart(6, '0')}`;
         
-        // Create QR code using a simple div pattern (you can use QRCode.js library for better QR)
+        // Create QR code placeholder
         qrContainer.innerHTML = `
             <div class="qr-placeholder">
                 <i class="bi bi-qr-code"></i>
@@ -120,7 +120,7 @@ function viewPaymentDetails(paymentId) {
         });
 }
 
-// Download Receipt
+// Download Receipt - SIMPLE & RELIABLE VERSION
 function downloadReceipt(paymentId) {
     Swal.fire({
         title: 'Download Receipt?',
@@ -135,58 +135,23 @@ function downloadReceipt(paymentId) {
         color: '#fff'
     }).then((result) => {
         if (result.isConfirmed) {
-            // Show loading
+            // Show quick loading
             Swal.fire({
                 title: 'Generating Receipt...',
-                text: 'Please wait',
-                allowOutsideClick: false,
-                allowEscapeKey: false,
-                showConfirmButton: false,
+                text: 'Your download will start shortly',
+                icon: 'info',
                 background: '#18191c',
                 color: '#fff',
-                didOpen: () => {
-                    Swal.showLoading();
-                }
+                confirmButtonColor: '#ff7f50',
+                timer: 1500,
+                showConfirmButton: false,
+                timerProgressBar: true
             });
 
-            // Download receipt
-            fetch(`../api/member_download_receipt.php?payment_id=${paymentId}`)
-                .then(response => {
-                    if (!response.ok) throw new Error('Failed to generate receipt');
-                    return response.blob();
-                })
-                .then(blob => {
-                    // Create download link
-                    const url = window.URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = `receipt_${paymentId}.pdf`;
-                    document.body.appendChild(a);
-                    a.click();
-                    window.URL.revokeObjectURL(url);
-                    document.body.removeChild(a);
-
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Receipt Downloaded!',
-                        text: 'Your payment receipt has been downloaded',
-                        background: '#18191c',
-                        color: '#fff',
-                        confirmButtonColor: '#ff7f50',
-                        timer: 2000
-                    });
-                })
-                .catch(error => {
-                    console.error('Download error:', error);
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Download Failed',
-                        text: 'Failed to download receipt. Please try again.',
-                        background: '#18191c',
-                        color: '#fff',
-                        confirmButtonColor: '#ff7f50'
-                    });
-                });
+            // Trigger download
+            setTimeout(() => {
+                window.location.href = `../api/member_download_receipt.php?payment_id=${paymentId}`;
+            }, 1000);
         }
     });
 }
@@ -220,23 +185,14 @@ function exportPaymentHistory() {
                 }
             });
 
-            // Export data
-            fetch('../api/member_export_payments.php')
-                .then(response => {
-                    if (!response.ok) throw new Error('Failed to export data');
-                    return response.blob();
-                })
-                .then(blob => {
-                    // Create download link
-                    const url = window.URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = `payment_history_${new Date().toISOString().split('T')[0]}.csv`;
-                    document.body.appendChild(a);
-                    a.click();
-                    window.URL.revokeObjectURL(url);
-                    document.body.removeChild(a);
-
+            // Create iframe for download
+            const iframe = document.createElement('iframe');
+            iframe.style.display = 'none';
+            document.body.appendChild(iframe);
+            
+            iframe.onload = function() {
+                setTimeout(() => {
+                    document.body.removeChild(iframe);
                     Swal.fire({
                         icon: 'success',
                         title: 'Export Complete!',
@@ -246,18 +202,10 @@ function exportPaymentHistory() {
                         confirmButtonColor: '#ff7f50',
                         timer: 2000
                     });
-                })
-                .catch(error => {
-                    console.error('Export error:', error);
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Export Failed',
-                        text: 'Failed to export payment history. Please try again.',
-                        background: '#18191c',
-                        color: '#fff',
-                        confirmButtonColor: '#ff7f50'
-                    });
-                });
+                }, 1000);
+            };
+
+            iframe.src = '../api/member_export_payments.php';
         }
     });
 }
@@ -325,7 +273,8 @@ function copyPaymentId(paymentId) {
                 confirmButtonColor: '#ff7f50',
                 timer: 1500,
                 toast: true,
-                position: 'top-end'
+                position: 'top-end',
+                showConfirmButton: false
             });
         });
     }

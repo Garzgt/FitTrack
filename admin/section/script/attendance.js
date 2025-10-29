@@ -663,7 +663,7 @@ window.viewMemberProfile = function(memberId) {
                                 <span class="detail-label">Status:</span>
                                 <span class="detail-value">
                                     <span class="badge bg-${member.status === 'active' ? 'success' : 'secondary'}">
-                                        ${member.status || 'Inactive'}
+                                         ${member.membership_status ? member.membership_status.charAt(0).toUpperCase() + member.membership_status.slice(1) : 'Inactive'}
                                     </span>
                                 </span>
                             </div>

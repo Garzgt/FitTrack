@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once '../config/db.php';
+require_once '../vendor/setasign/fpdf/fpdf.php'; // Direct include
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'member') {
     http_response_code(403);
@@ -27,6 +28,7 @@ try {
                u.full_name as member_name,
                u.email as member_email,
                u.phone as member_phone,
+               u.address as member_address,
                admin.full_name as confirmed_by_name
         FROM payments p
         JOIN memberships m ON p.membership_id = m.id
@@ -43,241 +45,204 @@ try {
         exit('Payment not found or not confirmed');
     }
 
-    // Generate HTML receipt
-    $html = '
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <meta charset="UTF-8">
-        <title>Payment Receipt #' . str_pad($payment_id, 6, '0', STR_PAD_LEFT) . '</title>
-        <style>
-            * {
-                margin: 0;
-                padding: 0;
-                box-sizing: border-box;
+    // Create custom PDF class extending FPDF
+    class ReceiptPDF extends Fpdf {
+        private $payment_id;
+        
+        function __construct($payment_id) {
+            parent::__construct();
+            $this->payment_id = $payment_id;
+        }
+        
+        // Page header
+        function Header() {
+            // Logo/Title area with background
+            $this->SetFillColor(35, 37, 42); // Dark background
+            $this->Rect(0, 0, 210, 40, 'F');
+            
+            // Gym name
+            $this->SetFont('Arial', 'B', 24);
+            $this->SetTextColor(255, 127, 80); // Coral color
+            $this->SetY(10);
+            $this->Cell(0, 10, 'FITTRACK GYM', 0, 1, 'C');
+            
+            // Receipt title
+            $this->SetFont('Arial', '', 16);
+            $this->SetTextColor(255, 255, 255);
+            $this->Cell(0, 8, 'PAYMENT RECEIPT', 0, 1, 'C');
+            
+            // Receipt number
+            $this->SetFont('Arial', '', 10);
+            $this->SetTextColor(200, 200, 200);
+            $this->Cell(0, 5, 'Receipt #' . str_pad($this->payment_id, 6, '0', STR_PAD_LEFT), 0, 1, 'C');
+            
+            $this->Ln(15);
+        }
+        
+        // Page footer
+        function Footer() {
+            $this->SetY(-30);
+            
+            // Thank you message
+            $this->SetFont('Arial', 'I', 10);
+            $this->SetTextColor(100, 100, 100);
+            $this->Cell(0, 5, 'Thank you for choosing FitTrack Gym!', 0, 1, 'C');
+            
+            // Footer line
+            $this->SetDrawColor(200, 200, 200);
+            $this->Line(20, $this->GetY() + 2, 190, $this->GetY() + 2);
+            
+            // Page number and generation date
+            $this->SetY(-15);
+            $this->SetFont('Arial', 'I', 8);
+            $this->SetTextColor(128, 128, 128);
+            $this->Cell(95, 10, 'Generated: ' . date('Y-m-d H:i:s'), 0, 0, 'L');
+            $this->Cell(95, 10, 'Page ' . $this->PageNo() . '/{nb}', 0, 0, 'R');
+        }
+        
+        // Section header
+        function SectionHeader($title) {
+            $this->SetFont('Arial', 'B', 12);
+            $this->SetFillColor(255, 127, 80);
+            $this->SetTextColor(255, 255, 255);
+            $this->Cell(0, 9, strtoupper($title), 0, 1, 'L', true);
+            $this->SetTextColor(0, 0, 0);
+            $this->Ln(2);
+        }
+        
+        // Info row
+        function InfoRow($label, $value, $highlight = false) {
+            $this->SetFont('Arial', '', 10);
+            $this->SetTextColor(80, 80, 80);
+            $this->Cell(50, 7, $label . ':', 0, 0, 'L');
+            
+            if ($highlight) {
+                $this->SetFont('Arial', 'B', 10);
+                $this->SetTextColor(255, 127, 80);
+            } else {
+                $this->SetFont('Arial', '', 10);
+                $this->SetTextColor(0, 0, 0);
             }
-            body {
-                font-family: Arial, sans-serif;
-                padding: 40px;
-                background: #f5f5f5;
-            }
-            .receipt {
-                max-width: 800px;
-                margin: 0 auto;
-                background: white;
-                padding: 40px;
-                border-radius: 10px;
-                box-shadow: 0 0 20px rgba(0,0,0,0.1);
-            }
-            .header {
-                text-align: center;
-                margin-bottom: 40px;
-                padding-bottom: 20px;
-                border-bottom: 2px solid #ff7f50;
-            }
-            .logo {
-                font-size: 32px;
-                font-weight: bold;
-                color: #ff7f50;
-                margin-bottom: 10px;
-            }
-            .title {
-                font-size: 24px;
-                color: #333;
-                margin-top: 10px;
-            }
-            .receipt-id {
-                color: #666;
-                font-size: 14px;
-                margin-top: 5px;
-            }
-            .section {
-                margin-bottom: 30px;
-            }
-            .section-title {
-                font-size: 16px;
-                font-weight: bold;
-                color: #ff7f50;
-                margin-bottom: 15px;
-                padding-bottom: 5px;
-                border-bottom: 1px solid #eee;
-            }
-            .info-row {
-                display: flex;
-                justify-content: space-between;
-                padding: 8px 0;
-                border-bottom: 1px dotted #eee;
-            }
-            .info-row:last-child {
-                border-bottom: none;
-            }
-            .label {
-                color: #666;
-                font-size: 14px;
-            }
-            .value {
-                color: #333;
-                font-weight: 600;
-                font-size: 14px;
-            }
-            .amount-section {
-                background: #f8f9fa;
-                padding: 20px;
-                border-radius: 8px;
-                margin: 30px 0;
-            }
-            .total-amount {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                font-size: 24px;
-                font-weight: bold;
-                color: #ff7f50;
-            }
-            .status-badge {
-                display: inline-block;
-                padding: 5px 15px;
-                background: #28a745;
-                color: white;
-                border-radius: 20px;
-                font-size: 12px;
-                font-weight: bold;
-            }
-            .footer {
-                margin-top: 40px;
-                padding-top: 20px;
-                border-top: 2px solid #eee;
-                text-align: center;
-                color: #666;
-                font-size: 12px;
-            }
-            .footer-note {
-                margin-top: 20px;
-                padding: 15px;
-                background: #fff9e6;
-                border: 1px solid #ffd700;
-                border-radius: 5px;
-                font-size: 13px;
-                color: #856404;
-            }
-            @media print {
-                body {
-                    padding: 0;
-                    background: white;
-                }
-                .receipt {
-                    box-shadow: none;
-                }
-            }
-        </style>
-    </head>
-    <body>
-        <div class="receipt">
-            <div class="header">
-                <div class="logo">FITTRACK GYM</div>
-                <div class="title">PAYMENT RECEIPT</div>
-                <div class="receipt-id">Receipt #' . str_pad($payment_id, 6, '0', STR_PAD_LEFT) . '</div>
-                <div class="status-badge">PAID</div>
-            </div>
+            $this->Cell(0, 7, $value, 0, 1, 'L');
+        }
+        
+        // Colored box
+        function ColoredBox($text, $color = 'green') {
+            $colors = [
+                'green' => [46, 204, 113],
+                'orange' => [255, 127, 80],
+                'blue' => [52, 152, 219],
+                'red' => [231, 76, 60]
+            ];
+            
+            $rgb = $colors[$color] ?? $colors['green'];
+            $this->SetFillColor($rgb[0], $rgb[1], $rgb[2]);
+            $this->SetTextColor(255, 255, 255);
+            $this->SetFont('Arial', 'B', 10);
+            $this->Cell(30, 6, $text, 0, 1, 'C', true);
+            $this->SetTextColor(0, 0, 0);
+        }
+    }
 
-            <div class="section">
-                <div class="section-title">MEMBER INFORMATION</div>
-                <div class="info-row">
-                    <span class="label">Name:</span>
-                    <span class="value">' . htmlspecialchars($payment['member_name']) . '</span>
-                </div>
-                <div class="info-row">
-                    <span class="label">Email:</span>
-                    <span class="value">' . htmlspecialchars($payment['member_email']) . '</span>
-                </div>
-                <div class="info-row">
-                    <span class="label">Phone:</span>
-                    <span class="value">' . htmlspecialchars($payment['member_phone'] ?? 'N/A') . '</span>
-                </div>
-            </div>
+    // Create PDF instance
+    $pdf = new ReceiptPDF($payment_id);
+    $pdf->AliasNbPages();
+    $pdf->AddPage();
+    $pdf->SetAutoPageBreak(true, 35);
 
-            <div class="section">
-                <div class="section-title">MEMBERSHIP DETAILS</div>
-                <div class="info-row">
-                    <span class="label">Plan:</span>
-                    <span class="value">' . htmlspecialchars($payment['plan_name']) . '</span>
-                </div>
-                <div class="info-row">
-                    <span class="label">Duration:</span>
-                    <span class="value">' . $payment['duration_days'] . ' Days</span>
-                </div>
-                <div class="info-row">
-                    <span class="label">Start Date:</span>
-                    <span class="value">' . date('F d, Y', strtotime($payment['start_date'])) . '</span>
-                </div>
-                <div class="info-row">
-                    <span class="label">End Date:</span>
-                    <span class="value">' . date('F d, Y', strtotime($payment['end_date'])) . '</span>
-                </div>
-            </div>
+    // Status badge (top right)
+    $pdf->SetXY(160, 45);
+    $pdf->ColoredBox('PAID', 'green');
 
-            <div class="section">
-                <div class="section-title">PAYMENT INFORMATION</div>
-                <div class="info-row">
-                    <span class="label">Payment Date:</span>
-                    <span class="value">' . date('F d, Y h:i A', strtotime($payment['payment_date'])) . '</span>
-                </div>
-                <div class="info-row">
-                    <span class="label">Payment Method:</span>
-                    <span class="value">' . ucfirst($payment['payment_method'] ?? 'Cash') . '</span>
-                </div>
-                <div class="info-row">
-                    <span class="label">Transaction ID:</span>
-                    <span class="value">#' . str_pad($payment_id, 6, '0', STR_PAD_LEFT) . '</span>
-                </div>
-                ' . ($payment['confirmed_by_name'] ? '
-                <div class="info-row">
-                    <span class="label">Processed By:</span>
-                    <span class="value">' . htmlspecialchars($payment['confirmed_by_name']) . '</span>
-                </div>' : '') . '
-            </div>
+    // Member Information Section
+    $pdf->SetY(55);
+    $pdf->SectionHeader('Member Information');
+    $pdf->InfoRow('Name', $payment['member_name']);
+    $pdf->InfoRow('Email', $payment['member_email']);
+    $pdf->InfoRow('Phone', $payment['member_phone'] ?? 'Not provided');
+    if ($payment['member_address']) {
+        $pdf->InfoRow('Address', $payment['member_address']);
+    }
+    $pdf->Ln(5);
 
-            <div class="amount-section">
-                <div class="total-amount">
-                    <span>TOTAL AMOUNT PAID</span>
-                    <span>₱' . number_format($payment['amount'], 2) . '</span>
-                </div>
-            </div>
+    // Membership Details Section
+    $pdf->SectionHeader('Membership Details');
+    $pdf->InfoRow('Membership Plan', $payment['plan_name'], true);
+    $pdf->InfoRow('Duration', $payment['duration_days'] . ' Days');
+    $pdf->InfoRow('Start Date', date('F d, Y', strtotime($payment['start_date'])));
+    $pdf->InfoRow('End Date', date('F d, Y', strtotime($payment['end_date'])));
+    $pdf->Ln(5);
 
-            <div class="footer-note">
-                <strong>Important:</strong> Please keep this receipt for your records. This serves as proof of payment for your gym membership. 
-                For any inquiries, please contact the gym reception.
-            </div>
+    // Payment Information Section
+    $pdf->SectionHeader('Payment Information');
+    $pdf->InfoRow('Payment Date', date('F d, Y h:i A', strtotime($payment['payment_date'])));
+    $pdf->InfoRow('Payment Method', ucfirst($payment['payment_method'] ?? 'Cash'));
+    $pdf->InfoRow('Transaction ID', '#' . str_pad($payment_id, 6, '0', STR_PAD_LEFT));
+    if ($payment['confirmed_by_name']) {
+        $pdf->InfoRow('Processed By', $payment['confirmed_by_name']);
+    }
+    $pdf->Ln(10);
 
-            <div class="footer">
-                <p>Thank you for choosing FitTrack Gym!</p>
-                <p style="margin-top: 10px;">
-                    Generated on ' . date('F d, Y h:i A') . '<br>
-                    FitTrack Gym Management System
-                </p>
-            </div>
-        </div>
-
-        <script>
-            // Auto print for PDF generation
-            if (window.location.search.includes("autoprint=1")) {
-                window.print();
-                setTimeout(function() {
-                    window.close();
-                }, 500);
-            }
-        </script>
-    </body>
-    </html>';
-
-    // Set headers for HTML download (user can print as PDF)
-    header('Content-Type: text/html; charset=UTF-8');
-    header('Content-Disposition: inline; filename="receipt_' . $payment_id . '.html"');
+    // Amount Box
+    $pdf->SetFillColor(245, 245, 245);
+    $pdf->SetDrawColor(200, 200, 200);
+    $pdf->SetLineWidth(0.5);
     
-    echo $html;
+    // Amount box background
+    $pdf->Rect(20, $pdf->GetY(), 170, 25, 'FD');
     
+    // Amount text
+    $pdf->SetFont('Arial', 'B', 14);
+    $pdf->SetTextColor(50, 50, 50);
+    $pdf->SetY($pdf->GetY() + 5);
+    $pdf->Cell(0, 8, 'TOTAL AMOUNT PAID', 0, 1, 'C');
+    
+    $pdf->SetFont('Arial', 'B', 20);
+    $pdf->SetTextColor(255, 127, 80);
+    $pdf->Cell(0, 8, 'PHP ' . number_format($payment['amount'], 2), 0, 1, 'C');
+    
+    // Reset text color
+    $pdf->SetTextColor(0, 0, 0);
+    $pdf->Ln(15);
+
+    // Terms and Conditions
+    $pdf->SetFont('Arial', 'B', 10);
+    $pdf->Cell(0, 6, 'IMPORTANT NOTES:', 0, 1, 'L');
+    
+    $pdf->SetFont('Arial', '', 9);
+    $pdf->SetTextColor(80, 80, 80);
+    $notes = [
+        '1. This receipt serves as proof of payment for your gym membership.',
+        '2. Please keep this receipt for your records and future reference.',
+        '3. Membership is non-transferable and non-refundable.',
+        '4. For any inquiries, please contact the gym reception.',
+        '5. Terms and conditions apply as per gym membership agreement.'
+    ];
+    
+    foreach ($notes as $note) {
+        $pdf->Cell(0, 5, $note, 0, 1, 'L');
+    }
+    
+    // QR Code placeholder
+    $pdf->Ln(10);
+    $pdf->SetDrawColor(200, 200, 200);
+    $pdf->SetLineWidth(0.3);
+    $pdf->Rect(85, $pdf->GetY(), 40, 40, 'D');
+    $pdf->SetFont('Arial', 'I', 8);
+    $pdf->SetY($pdf->GetY() + 42);
+    $pdf->Cell(0, 5, 'Scan for digital verification', 0, 1, 'C');
+
+    // Output the PDF
+    $filename = 'FitTrack_Receipt_' . str_pad($payment_id, 6, '0', STR_PAD_LEFT) . '.pdf';
+    $pdf->Output('D', $filename); // 'D' forces download
+
 } catch (PDOException $e) {
+    error_log('PDF Generation Error: ' . $e->getMessage());
     http_response_code(500);
-    exit('Error generating receipt');
+    exit('Error generating receipt. Please try again later.');
+} catch (Exception $e) {
+    error_log('PDF Error: ' . $e->getMessage());
+    http_response_code(500);
+    exit('Error creating PDF document.');
 }
 ?>

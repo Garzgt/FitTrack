@@ -1,5 +1,6 @@
 {
     "require": {
-        "sendgrid/sendgrid": "^8.1"
+        "sendgrid/sendgrid": "^8.1",
+        "setasign/fpdf": "^1.8"
     }
 }
