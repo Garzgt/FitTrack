@@ -1,61 +1,38 @@
 <?php
 header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST');
-
-// Include database connection
-$db_path = dirname(__DIR__) . '/config/db.php';
-if (!file_exists($db_path)) {
-    die(json_encode(['success' => false, 'error' => 'Database config not found']));
-}
-require_once $db_path;
+require_once __DIR__ . '/../config/db.php';
 
 try {
-    // Check connection
-    if (!isset($conn)) {
-        throw new Exception("Database connection not found");
-    }
+    // Get comprehensive stats
+    $stats = [
+        'totalMembers' => $conn->query("SELECT COUNT(*) FROM users WHERE role = 'member'")->fetchColumn(),
+        'activeMembers' => $conn->query("SELECT COUNT(*) FROM memberships WHERE status = 'active'")->fetchColumn(),
+        'todayAttendance' => $conn->query("SELECT COUNT(DISTINCT user_id) FROM attendance WHERE DATE(scan_time) = CURDATE()")->fetchColumn(),
+        'totalPlans' => $conn->query("SELECT COUNT(*) FROM membership_plans")->fetchColumn(),
+        'totalRevenue' => $conn->query("SELECT COALESCE(SUM(amount), 0) FROM payments WHERE status = 'confirmed'")->fetchColumn(),
+        'thisMonthJoiners' => $conn->query("SELECT COUNT(*) FROM users WHERE role = 'member' AND MONTH(created_at) = MONTH(CURDATE())")->fetchColumn()
+    ];
     
-    // Fetch statistics
-    $stats = array();
+    // Recent members
+    $recentMembers = $conn->query("
+        SELECT u.full_name, u.created_at, mp.name as plan_name
+        FROM users u
+        LEFT JOIN memberships m ON u.id = m.user_id
+        LEFT JOIN membership_plans mp ON m.plan_id = mp.id
+        WHERE u.role = 'member'
+        ORDER BY u.created_at DESC
+        LIMIT 5
+    ")->fetchAll(PDO::FETCH_ASSOC);
     
-    // Total Members
-    $stmt = $conn->query("SELECT COUNT(*) as count FROM users WHERE role = 'member'");
-    $stats['totalMembers'] = (int)$stmt->fetch(PDO::FETCH_ASSOC)['count'];
-    
-    // Active Members
-    $stmt = $conn->query("SELECT COUNT(*) as count FROM users WHERE role = 'member' AND status = 'active'");
-    $stats['activeMembers'] = (int)$stmt->fetch(PDO::FETCH_ASSOC)['count'];
-    
-    // Total Plans
-    $stmt = $conn->query("SELECT COUNT(*) as count FROM membership_plans");
-    $stats['totalPlans'] = (int)$stmt->fetch(PDO::FETCH_ASSOC)['count'];
-    
-    // Today's Attendance
-    $stmt = $conn->query("SELECT COUNT(DISTINCT user_id) as count FROM attendance WHERE DATE(scan_time) = CURDATE()");
-    $stats['todayAttendance'] = (int)$stmt->fetch(PDO::FETCH_ASSOC)['count'];
-    
-    // Additional stats
-    $stmt = $conn->query("SELECT COUNT(*) as count FROM attendance WHERE scan_time >= DATE_SUB(NOW(), INTERVAL 7 DAY) AND check_type = 'checkin'");
-    $stats['weeklyCheckIns'] = (int)$stmt->fetch(PDO::FETCH_ASSOC)['count'];
-    
-    $stmt = $conn->query("SELECT COALESCE(SUM(amount), 0) as total FROM payments WHERE status = 'confirmed' AND MONTH(payment_date) = MONTH(CURRENT_DATE())");
-    $stats['monthlyRevenue'] = (float)$stmt->fetch(PDO::FETCH_ASSOC)['total'];
-    
-    // Send success response
     echo json_encode([
         'success' => true,
         'stats' => $stats,
-        'timestamp' => date('Y-m-d H:i:s')
+        'recentMembers' => $recentMembers
     ]);
     
 } catch (Exception $e) {
-    // Error response
-    http_response_code(500);
     echo json_encode([
         'success' => false,
-        'error' => 'Failed to fetch statistics',
-        'message' => $e->getMessage()
+        'error' => $e->getMessage()
     ]);
 }
-?>
