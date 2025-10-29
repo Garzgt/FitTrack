@@ -5,6 +5,7 @@ error_reporting(E_ALL);
 
 session_start();
 include '../config/db.php';
+require_once '../config/email.php'; // ADD THIS LINE AT THE TOP
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -118,55 +119,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $verifyId = $conn->lastInsertId();
         error_log("Email verification created with ID: " . $verifyId);
 
-        // Verify the data was stored correctly
-        $stmt = $conn->prepare("SELECT user_data FROM email_verifications WHERE id = ?");
-        $stmt->execute([$verifyId]);
-        $checkRow = $stmt->fetch();
-        if ($checkRow) {
-            error_log("Stored user_data length: " . strlen($checkRow['user_data']));
-            $testDecode = json_decode($checkRow['user_data'], true);
-            if ($testDecode === null) {
-                error_log("WARNING: Stored JSON cannot be decoded! Error: " . json_last_error_msg());
-            } else {
-                error_log("Stored JSON decoded successfully, plan_id: " . ($testDecode['plan_id'] ?? 'MISSING'));
-            }
+        // ========================================
+        // 🔥 FIXED EMAIL SENDING - USE sendEmail() FUNCTION
+        // ========================================
+        $subject = "FitTrack - Email Confirmation Code";
+        $emailBody = "
+            <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: #f9f9f9;'>
+                <div style='background: #ff7f50; padding: 20px; text-align: center; border-radius: 10px 10px 0 0;'>
+                    <h1 style='color: white; margin: 0;'>FitTrack Gym</h1>
+                </div>
+                <div style='background: white; padding: 30px; border-radius: 0 0 10px 10px;'>
+                    <h2 style='color: #333;'>Welcome to FitTrack!</h2>
+                    <p style='color: #666; font-size: 16px;'>Hi <strong>{$full_name}</strong>,</p>
+                    <p style='color: #666; font-size: 16px;'>Your FitTrack confirmation code is:</p>
+                    <div style='background: #f5f5f5; padding: 20px; text-align: center; margin: 20px 0; border-radius: 8px;'>
+                        <h1 style='color: #ff7f50; margin: 0; font-size: 36px; letter-spacing: 5px;'>{$code}</h1>
+                    </div>
+                    <p style='color: #666; font-size: 14px;'>Enter this code on the website to complete your registration.</p>
+                    <hr style='border: none; border-top: 1px solid #eee; margin: 20px 0;'>
+                    <p style='color: #999; font-size: 12px; text-align: center;'>FitTrack Gym Management System</p>
+                </div>
+            </div>
+        ";
+
+        if (sendEmail($email, $subject, $emailBody)) {
+            jsonResponse(true, 'Verification code sent! Please check your email.', [
+                'email' => $email
+            ]);
+        } else {
+            error_log("Failed to send email via sendEmail() function");
+            jsonResponse(false, 'Failed to send confirmation email. Please try again.');
         }
-
-        // Send email via SendGrid
-        require_once __DIR__ . '/../vendor/autoload.php';
-        $emailConfig = require __DIR__ . '/../config/email.php';
-        $sendgridApiKey = $emailConfig['sendgrid_api_key'];
-        $sendgrid = new \SendGrid($sendgridApiKey);
-
-        $mail = new \SendGrid\Mail\Mail();
-        $mail->setFrom("2023309289@pampangastateu.edu.ph", "FitTrack");
-        $mail->setSubject("FitTrack - Email Confirmation Code");
-        $mail->addTo($email, $full_name);
-        $mail->addContent(
-            "text/html",
-            "<h2>Welcome to FitTrack!</h2>
-            <p>Hi <strong>{$full_name}</strong>,</p>
-            <p>Your FitTrack confirmation code is:</p>
-            <h1 style='color: #ff6600; font-size: 32px;'>{$code}</h1>
-            <p>Enter this code on the website to complete your registration.</p>
-            <p>– FitTrack Team</p>"
-        );
-
-        try {
-            $response = $sendgrid->send($mail);
-            error_log("SendGrid response code: " . $response->statusCode());
-            if ($response->statusCode() < 200 || $response->statusCode() >= 300) {
-                error_log("SendGrid error body: " . $response->body());
-                jsonResponse(false, 'Failed to send confirmation email. Status: ' . $response->statusCode());
-            }
-        } catch (Exception $e) {
-            error_log("SendGrid exception: " . $e->getMessage());
-            jsonResponse(false, 'Failed to send confirmation email: ' . $e->getMessage());
-        }
-
-        jsonResponse(true, 'Verification code sent! Please check your email.', [
-            'email' => $email
-        ]);
 
     } catch (Exception $e) {
         error_log("Registration error: " . $e->getMessage());

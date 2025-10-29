@@ -25,10 +25,10 @@ try {
         WHERE p.status = 'pending'
         ORDER BY p.payment_date DESC
     ";
-    
+
     $pendingPayments = $conn->query($pendingQuery)->fetchAll(PDO::FETCH_ASSOC);
     error_log("✅ Pending payments found: " . count($pendingPayments));
-    
+
     foreach ($pendingPayments as $payment) {
         error_log("  - Payment #" . $payment['id'] . ": " . $payment['full_name'] . " | " . $payment['plan_name'] . " | ₱" . $payment['amount']);
     }
@@ -53,7 +53,7 @@ try {
         ORDER BY p.payment_date DESC
         LIMIT 100
     ";
-    
+
     $paymentHistory = $conn->query($historyQuery)->fetchAll(PDO::FETCH_ASSOC);
     error_log("✅ Payment history found: " . count($paymentHistory));
 
@@ -62,7 +62,6 @@ try {
     $pendingCount = count($pendingPayments);
     $confirmedToday = $conn->query("SELECT COUNT(*) FROM payments WHERE status='confirmed' AND DATE(payment_date) = CURDATE()")->fetchColumn();
     $monthlyRevenue = $conn->query("SELECT COALESCE(SUM(amount), 0) FROM payments WHERE status='confirmed' AND MONTH(payment_date) = MONTH(CURDATE()) AND YEAR(payment_date) = YEAR(CURDATE())")->fetchColumn();
-
 } catch (Exception $e) {
     error_log("❌ ERROR in payments.php: " . $e->getMessage());
     $pendingPayments = [];
@@ -123,7 +122,7 @@ try {
                         </button>
                     </div>
                 </div>
-                
+
                 <?php if (empty($pendingPayments)): ?>
                     <div class="empty-state">
                         <i class="bi bi-inbox"></i>
@@ -140,7 +139,7 @@ try {
                                             <div class="member-avatar">
                                                 <?= strtoupper(substr($payment['full_name'], 0, 1)) ?>
                                             </div>
-                                            <div>
+                                            <div class="member-details">
                                                 <div class="member-name"><?= htmlspecialchars($payment['full_name']) ?></div>
                                                 <div class="member-email"><?= htmlspecialchars($payment['email']) ?></div>
                                             </div>
@@ -172,18 +171,18 @@ try {
                                         </div>
                                     </div>
                                     <div class="card-footer">
-                                        <button class="btn btn-confirm" 
-                                                data-action="confirm"
-                                                data-payment-id="<?= $payment['id'] ?>" 
-                                                data-user-id="<?= $payment['user_id'] ?>" 
-                                                data-membership-id="<?= $payment['membership_id'] ?>"
-                                                data-member-name="<?= htmlspecialchars($payment['full_name']) ?>">
+                                        <button class="btn btn-confirm"
+                                            data-action="confirm"
+                                            data-payment-id="<?= $payment['id'] ?>"
+                                            data-user-id="<?= $payment['user_id'] ?>"
+                                            data-membership-id="<?= $payment['membership_id'] ?>"
+                                            data-member-name="<?= htmlspecialchars($payment['full_name']) ?>">
                                             <i class="bi bi-check-circle me-1"></i>Confirm
                                         </button>
-                                        <button class="btn btn-cancel" 
-                                                data-action="cancel"
-                                                data-payment-id="<?= $payment['id'] ?>"
-                                                data-member-name="<?= htmlspecialchars($payment['full_name']) ?>">
+                                        <button class="btn btn-cancel"
+                                            data-action="cancel"
+                                            data-payment-id="<?= $payment['id'] ?>"
+                                            data-member-name="<?= htmlspecialchars($payment['full_name']) ?>">
                                             <i class="bi bi-x-circle me-1"></i>Cancel
                                         </button>
                                     </div>
@@ -207,7 +206,7 @@ try {
                         <input type="text" id="searchHistory" placeholder="Search payments..." autocomplete="off">
                     </div>
                 </div>
-                
+
                 <div class="table-responsive">
                     <table class="table table-dark table-hover" id="historyTable">
                         <thead>
@@ -256,8 +255,8 @@ try {
 </div>
 
 <script>
-// Initialize payments page
-if (typeof window.initPaymentsPage === 'function') {
-    window.initPaymentsPage();
-}
+    // Initialize payments page
+    if (typeof window.initPaymentsPage === 'function') {
+        window.initPaymentsPage();
+    }
 </script>

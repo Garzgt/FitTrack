@@ -1,6 +1,7 @@
 <div class="ft-login-section">
   <!-- Subtle animated SVG background -->
   <div class="ft-login-bg-anim"></div>
+  
   <div class="container d-flex justify-content-center align-items-center min-vh-100">
     <div class="ft-login-card">
       <div class="ft-login-avatar mb-2">
@@ -32,7 +33,6 @@
           <a href="#" class="ft-login-forgot text-decoration-none">Forgot password?</a>
         </div>
         <button type="submit" class="btn ft-login-btn w-100 mb-2">Login</button>
-
       </form>
       <div class="text-center mt-3">
         <span class="ft-login-register-text">Don't have an account?</span>
@@ -41,6 +41,9 @@
     </div>
   </div>
 
+  <!-- ========================================= -->
+  <!-- REGISTER MODAL -->
+  <!-- ========================================= -->
   <div class="ft-register-modal" id="ft-register-modal">
     <div class="ft-register-modal-content">
       <span class="ft-register-modal-close" id="ft-register-modal-close">&times;</span>
@@ -102,14 +105,132 @@
     </div>
   </div>
 
+  <!-- ========================================= -->
+  <!-- EMAIL VERIFICATION MODAL (After Registration) -->
+  <!-- ========================================= -->
   <div class="ft-verify-modal" id="ft-verify-modal" style="display:none;">
-  <div class="ft-verify-modal-content">
-    <h4>Enter Confirmation Code</h4>
-    <p>We sent a code to your email. Please enter it below:</p>
-    <form id="ft-verify-form">
-      <input type="hidden" id="ft-verify-email" name="email">
-      <input type="text" class="form-control" id="ft-verify-code" name="code" placeholder="Enter code" required>
-      <button type="submit" class="btn ft-login-btn w-100 mt-3">Verify</button>
-    </form>
+    <div class="ft-verify-modal-content">
+      <h4 class="text-center mb-3">Enter Confirmation Code</h4>
+      <p class="text-center text-muted mb-4">We sent a code to your email. Please enter it below:</p>
+      <form id="ft-verify-form">
+        <input type="hidden" id="ft-verify-email" name="email">
+        <div class="mb-3">
+          <input 
+            type="text" 
+            class="form-control text-center" 
+            id="ft-verify-code" 
+            name="code" 
+            placeholder="Enter code" 
+            required
+            style="letter-spacing: 5px; font-size: 1.3rem; font-weight: bold;"
+          >
+        </div>
+        <button type="submit" class="btn ft-login-btn w-100">Verify</button>
+      </form>
+    </div>
   </div>
+
+  <!-- ========================================= -->
+  <!-- FORGOT PASSWORD MODALS (3 STEPS) -->
+  <!-- ========================================= -->
+
+  <!-- STEP 1: EMAIL INPUT MODAL -->
+  <div class="ft-forgot-modal" id="ft-forgot-modal">
+    <div class="ft-forgot-modal-content">
+      <span class="ft-forgot-modal-close" id="ft-forgot-modal-close">&times;</span>
+      <h4 class="text-center mb-3">Reset Your Password</h4>
+      <p class="text-muted text-center mb-4">Enter your email address and we'll send you a verification code.</p>
+      <form id="ft-forgot-email-form">
+        <div class="mb-3">
+          <label for="ft-forgot-email" class="form-label">Email Address</label>
+          <input 
+            type="email" 
+            class="form-control" 
+            id="ft-forgot-email" 
+            placeholder="your@email.com" 
+            required 
+            autocomplete="email"
+          >
+        </div>
+        <button type="submit" class="btn ft-login-btn w-100">Send Verification Code</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- STEP 2: CODE VERIFICATION MODAL -->
+  <div class="ft-forgot-verify-modal" id="ft-forgot-verify-modal">
+    <div class="ft-forgot-modal-content">
+      <span class="ft-forgot-verify-close" id="ft-forgot-verify-close">&times;</span>
+      <h4 class="text-center mb-3">Verify Your Email</h4>
+      <p class="text-muted text-center mb-2">
+        We sent a 6-digit code to<br>
+        <span id="ft-forgot-email-display" class="fw-bold"></span>
+      </p>
+      <form id="ft-forgot-verify-form">
+        <input type="hidden" id="ft-forgot-verify-email">
+        <div class="mb-3">
+          <label for="ft-forgot-code" class="form-label">Verification Code</label>
+          <input 
+            type="text" 
+            class="form-control text-center" 
+            id="ft-forgot-code" 
+            placeholder="000000" 
+            maxlength="6" 
+            required
+            style="letter-spacing: 8px; font-size: 1.5rem; font-weight: bold;"
+          >
+        </div>
+        <button type="submit" class="btn ft-login-btn w-100 mb-2">Verify Code</button>
+        <div class="text-center">
+          <button type="button" class="btn btn-link" id="ft-resend-code">Resend Code</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- STEP 3: NEW PASSWORD MODAL -->
+  <div class="ft-forgot-reset-modal" id="ft-forgot-reset-modal">
+    <div class="ft-forgot-modal-content">
+      <span class="ft-forgot-reset-close" id="ft-forgot-reset-close">&times;</span>
+      <h4 class="text-center mb-3">Create New Password</h4>
+      <p class="text-muted text-center mb-4">Enter your new password below.</p>
+      <form id="ft-forgot-reset-form">
+        <input type="hidden" id="ft-forgot-reset-email">
+        <input type="hidden" id="ft-forgot-reset-code">
+        
+        <div class="mb-3 position-relative">
+          <label for="ft-forgot-new-password" class="form-label">New Password</label>
+          <input 
+            type="password" 
+            class="form-control" 
+            id="ft-forgot-new-password" 
+            placeholder="Minimum 6 characters" 
+            required
+            autocomplete="new-password"
+          >
+          <span class="ft-login-showpass" id="ft-forgot-showpass1" title="Show/Hide Password">
+            <i class="bi bi-eye"></i>
+          </span>
+        </div>
+
+        <div class="mb-3 position-relative">
+          <label for="ft-forgot-confirm-password" class="form-label">Confirm Password</label>
+          <input 
+            type="password" 
+            class="form-control" 
+            id="ft-forgot-confirm-password" 
+            placeholder="Re-enter password" 
+            required
+            autocomplete="new-password"
+          >
+          <span class="ft-login-showpass" id="ft-forgot-showpass2" title="Show/Hide Password">
+            <i class="bi bi-eye"></i>
+          </span>
+        </div>
+
+        <button type="submit" class="btn ft-login-btn w-100">Reset Password</button>
+      </form>
+    </div>
+  </div>
+
 </div>

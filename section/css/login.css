@@ -458,7 +458,6 @@
     text-decoration: underline;
 }
 
-/* Password show/hide icon for forgot password modals */
 .ft-forgot-modal-content .position-relative .ft-login-showpass {
     position: absolute;
     right: 12px;
@@ -473,7 +472,6 @@
     color: #ff6600;
 }
 
-/* Responsive */
 @media (max-width: 576px) {
     .ft-forgot-modal-content {
         padding: 30px 25px;
