@@ -1,0 +1,41 @@
+<?php
+// InfinityFree MySQL connection (FitTrack)
+$host = "sql100.infinityfree.com";
+$dbname = "if0_39730872_fittrack_db";
+$username = "if0_39730872";
+$password = "nochegary07"; // Keep this private
+
+try {
+    $conn = new PDO(
+        "mysql:host=$host;dbname=$dbname;charset=utf8mb4",
+        $username,
+        $password,
+        [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+        ]
+    );
+
+    // Optional connection test (uncomment to debug)
+    // echo "Database connected successfully!";
+
+} catch (PDOException $e) {
+    // Log error silently (saved in same folder as this file)
+    file_put_contents(
+        __DIR__ . '/pdo_error.log',
+        date('Y-m-d H:i:s ') . $e->getMessage() . PHP_EOL,
+        FILE_APPEND
+    );
+
+    // Return JSON error if accessed via frontend
+    if (!headers_sent()) {
+        header('Content-Type: application/json; charset=utf-8');
+    }
+    http_response_code(500);
+    echo json_encode([
+        'success' => false,
+        'message' => 'Database connection failed.'
+    ]);
+    exit;
+}
+?>
