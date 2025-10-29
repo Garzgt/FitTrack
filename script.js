@@ -26,6 +26,7 @@ window.addEventListener('load', function() {
 // ===================================
 // SECTION LOADING FUNCTION
 // ===================================
+// Add this function to handle section loading
 function loadSection(section) {
     if (isLoading || section === currentSection) {
         return;
@@ -35,8 +36,7 @@ function loadSection(section) {
     const mainContent = document.getElementById('main-content');
     
     // Show loading state
-    mainContent.style.opacity = '0';
-    mainContent.style.transform = 'translateY(20px)';
+    mainContent.style.opacity = '0.5';
     
     // Determine section file
     let sectionFile = '';
@@ -64,61 +64,31 @@ function loadSection(section) {
             section = 'home';
     }
 
-    console.log(`📄 Loading section: ${section}`);
-
     // Fetch and load section
     fetch(sectionFile)
-        .then(response => {
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            return response.text();
-        })
+        .then(response => response.text())
         .then(html => {
-            // Update content
             mainContent.innerHTML = html;
+            mainContent.style.opacity = '1';
             
-            // Smooth transition in
-            setTimeout(() => {
-                mainContent.style.opacity = '1';
-                mainContent.style.transform = 'translateY(0)';
-            }, 50);
-
-            // Update current section
             currentSection = section;
-
-            // Initialize section-specific scripts
-            initializeSectionScripts(section);
-
-            // Update navbar active state
+            
+            // Initialize section scripts
+            if (section === 'home') {
+                // Important: Load home statistics after content is loaded
+                setTimeout(() => {
+                    if (typeof window.loadHomeStats === 'function') {
+                        window.loadHomeStats();
+                    }
+                }, 100);
+            }
+            
             setActiveNav(section);
-
-            // Scroll to top smoothly
-            window.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
-
-            // Update page title
-            updatePageTitle(section);
-
+            window.scrollTo(0, 0);
             isLoading = false;
-            console.log(`✅ Section loaded: ${section}`);
         })
         .catch(error => {
-            console.error('❌ Error loading section:', error);
-            mainContent.innerHTML = `
-                <div class="error-container text-center py-5">
-                    <i class="bi bi-exclamation-triangle-fill text-danger" style="font-size: 4rem;"></i>
-                    <h3 class="mt-3 text-white">Oops! Something went wrong</h3>
-                    <p class="text-muted">Failed to load section: ${section}</p>
-                    <button class="btn btn-primary-custom mt-3" onclick="loadSection('home')">
-                        <i class="bi bi-house-fill me-2"></i>Go Home
-                    </button>
-                </div>
-            `;
-            mainContent.style.opacity = '1';
-            mainContent.style.transform = 'translateY(0)';
+            console.error('Error loading section:', error);
             isLoading = false;
         });
 }
@@ -126,13 +96,24 @@ function loadSection(section) {
 // ===================================
 // INITIALIZE SECTION-SPECIFIC SCRIPTS
 // ===================================
+// ===================================
+// INITIALIZE SECTION-SPECIFIC SCRIPTS
+// ===================================
 function initializeSectionScripts(section) {
     try {
+        console.log(`🔧 Initializing scripts for: ${section}`);
+        
         switch(section) {
             case 'home':
-                if (typeof AOS !== 'undefined') {
-                    AOS.refresh();
-                }
+                // Load home statistics
+                setTimeout(() => {
+                    if (typeof window.loadHomeStats === 'function') {
+                        window.loadHomeStats();
+                    }
+                    if (typeof AOS !== 'undefined') {
+                        AOS.refresh();
+                    }
+                }, 100);
                 break;
                 
             case 'features':
@@ -181,7 +162,6 @@ function initializeSectionScripts(section) {
         console.warn('⚠️ Section script initialization warning:', error);
     }
 }
-
 // ===================================
 // UPDATE PAGE TITLE
 // ===================================
