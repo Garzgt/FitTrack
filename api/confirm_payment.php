@@ -46,6 +46,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $conn->beginTransaction();
 
+        // ✅ NEW: Delete old expired memberships for this user (keep only the new one)
+        $oldMembershipsStmt = $conn->prepare("
+            SELECT id FROM memberships 
+            WHERE user_id = ? 
+            AND id != ? 
+            AND status = 'expired'
+        ");
+        $oldMembershipsStmt->execute([$userId, $membershipId]);
+        $oldMembershipIds = $oldMembershipsStmt->fetchAll(PDO::FETCH_COLUMN);
+
+        if (!empty($oldMembershipIds)) {
+            $placeholders = implode(',', array_fill(0, count($oldMembershipIds), '?'));
+            
+            // Delete payments for old memberships
+            $deletePaymentsStmt = $conn->prepare("DELETE FROM payments WHERE membership_id IN ($placeholders)");
+            $deletePaymentsStmt->execute($oldMembershipIds);
+            
+            // Delete old memberships
+            $deleteMembershipsStmt = $conn->prepare("DELETE FROM memberships WHERE user_id = ? AND id != ? AND status = 'expired'");
+            $deleteMembershipsStmt->execute([$userId, $membershipId]);
+            
+            $deletedCount = $deleteMembershipsStmt->rowCount();
+        } else {
+            $deletedCount = 0;
+        }
+
         // Update payment status
         $stmt = $conn->prepare("
             UPDATE payments 
@@ -78,6 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         echo json_encode([
             'success' => true, 
             'message' => 'Payment confirmed successfully',
+            'deleted_old_memberships' => $deletedCount,
             'debug' => [
                 'admin_id' => $adminId,
                 'payment_id' => $paymentId,
@@ -97,3 +124,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 } else {
     echo json_encode(['success' => false, 'message' => 'Invalid request method']);
 }
+?>

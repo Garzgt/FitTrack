@@ -1,11 +1,31 @@
 // Refresh members page
 window.refreshMembers = function() {
     console.log('🔄 Refreshing members page...');
-    if (typeof loadAdminSection === 'function') {
-        loadAdminSection('members');
-    } else {
-        location.reload();
-    }
+    
+    // ✅ Update expired memberships before refresh
+    fetch('../../api/update_expired_memberships.php')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                console.log('✅ Checked for expired memberships');
+            }
+            
+            // Then reload the section
+            if (typeof loadAdminSection === 'function') {
+                loadAdminSection('members');
+            } else {
+                location.reload();
+            }
+        })
+        .catch(error => {
+            console.error('❌ Error:', error);
+            // Still refresh even if check fails
+            if (typeof loadAdminSection === 'function') {
+                loadAdminSection('members');
+            } else {
+                location.reload();
+            }
+        });
 };
 
 // Filter members
@@ -449,6 +469,39 @@ window.deleteMember = function(memberId, memberName) {
 // Initialize members page
 window.initMembersPage = function() {
     console.log('👥 Initializing members page...');
+    
+
+    // ✅ CHECK AND UPDATE EXPIRED MEMBERSHIPS FIRST
+fetch('../../api/update_expired_memberships.php')
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            console.log('✅ Membership status updated:', {
+                expired_memberships: data.expired_memberships
+            });
+            
+            // Show notification if memberships were expired
+            if (data.expired_memberships > 0) {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'info',
+                    title: `${data.expired_memberships} membership(s) expired`,
+                    showConfirmButton: false,
+                    timer: 3000,
+                    timerProgressBar: true,
+                    background: '#18191c',
+                    color: '#fff'
+                });
+                
+                // Refresh the page to show updated statuses
+                setTimeout(() => refreshMembers(), 500);
+            }
+        }
+    })
+    .catch(error => {
+        console.error('❌ Error updating membership status:', error);
+    });
     
     // Search functionality
     const searchInput = document.getElementById('searchMembers');

@@ -18,16 +18,25 @@ if (!$plan_id) {
 }
 
 try {
-    // Check if user already has an active or pending membership
+    // ✅ FIXED: Only check for active or pending (allow expired members to renew)
     $stmt = $conn->prepare("
-        SELECT id FROM memberships 
+        SELECT id, status FROM memberships 
         WHERE user_id = ? AND (status = 'active' OR status = 'pending')
+        ORDER BY created_at DESC
+        LIMIT 1
     ");
     $stmt->execute([$user_id]);
+    $existing = $stmt->fetch();
     
-    if ($stmt->fetch()) {
-        echo json_encode(['success' => false, 'message' => 'You already have an active or pending membership. Please wait for it to expire or contact admin.']);
-        exit;
+    if ($existing) {
+        if ($existing['status'] === 'active') {
+            echo json_encode(['success' => false, 'message' => 'You already have an active membership. Please wait for it to expire before renewing.']);
+            exit;
+        }
+        if ($existing['status'] === 'pending') {
+            echo json_encode(['success' => false, 'message' => 'You have a pending membership. Please complete the payment at the counter or cancel it first.']);
+            exit;
+        }
     }
 
     // Get plan details
@@ -40,11 +49,11 @@ try {
         exit;
     }
 
-    // Calculate start and end dates
+    // ✅ For renewals, start date should be from today
     $start_date = date('Y-m-d');
     $end_date = date('Y-m-d', strtotime("+{$plan['duration_days']} days"));
 
-    // Create membership (pending status)
+    // Create NEW membership record (this is correct for tracking history)
     $stmt = $conn->prepare("
         INSERT INTO memberships (user_id, plan_id, start_date, end_date, status, payment_status, created_at)
         VALUES (?, ?, ?, ?, 'pending', 'pending', NOW())
@@ -52,17 +61,20 @@ try {
     $stmt->execute([$user_id, $plan_id, $start_date, $end_date]);
     $membership_id = $conn->lastInsertId();
 
-    // Create payment record (pending)
+    // Create NEW payment record (this is correct for tracking history)
     $stmt = $conn->prepare("
         INSERT INTO payments (user_id, membership_id, amount, status, created_at)
         VALUES (?, ?, ?, 'pending', NOW())
     ");
     $stmt->execute([$user_id, $membership_id, $plan['price']]);
+    $payment_id = $conn->lastInsertId();
 
     echo json_encode([
         'success' => true, 
         'message' => 'Membership plan selected successfully! Please visit the gym counter to complete payment.',
-        'membership_id' => $membership_id
+        'membership_id' => $membership_id,
+        'payment_id' => $payment_id,
+        'is_renewal' => $existing !== false
     ]);
 
 } catch (PDOException $e) {

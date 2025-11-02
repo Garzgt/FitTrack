@@ -5,7 +5,7 @@ error_reporting(E_ALL);
 
 session_start();
 include '../config/db.php';
-require_once '../config/email.php'; // ADD THIS LINE AT THE TOP
+require_once '../config/email.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -16,6 +16,30 @@ function jsonResponse($success, $message, $extra = [])
         'message' => $message
     ], $extra));
     exit;
+}
+
+// ✅ FUNCTION TO UPDATE EXPIRED MEMBERSHIPS (Keep user active!)
+function updateExpiredMemberships($conn) {
+    try {
+        // Update expired memberships based on end_date
+        // ✅ ONLY update membership status, NOT user status
+        // Users can still login to renew their membership
+        $stmt = $conn->prepare("
+            UPDATE memberships 
+            SET status = 'expired' 
+            WHERE end_date < CURDATE() 
+            AND status = 'active'
+        ");
+        $stmt->execute();
+        $expired_count = $stmt->rowCount();
+        
+        error_log("✅ Updated {$expired_count} expired memberships (users remain active)");
+        
+        return ['expired' => $expired_count];
+    } catch (Exception $e) {
+        error_log("❌ Error updating expired memberships: " . $e->getMessage());
+        return ['expired' => 0];
+    }
 }
 
 // REGISTER
@@ -119,9 +143,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $verifyId = $conn->lastInsertId();
         error_log("Email verification created with ID: " . $verifyId);
 
-        // ========================================
-        // 🔥 FIXED EMAIL SENDING - USE sendEmail() FUNCTION
-        // ========================================
+        // Send email
         $subject = "FitTrack - Email Confirmation Code";
         $emailBody = "
             <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: #f9f9f9;'>
@@ -171,6 +193,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         if (!$username || !$password) {
             jsonResponse(false, 'Username and password are required.');
         }
+
+        // ✅ UPDATE EXPIRED MEMBERSHIPS BEFORE LOGIN
+        updateExpiredMemberships($conn);
 
         $stmt = $conn->prepare("SELECT * FROM users WHERE username = ? OR email = ?");
         $stmt->execute([$username, $username]);
@@ -224,6 +249,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             ]);
         }
         if (!empty($_COOKIE['fittrack_remember'])) {
+            // ✅ UPDATE EXPIRED MEMBERSHIPS BEFORE AUTOLOGIN
+            updateExpiredMemberships($conn);
+            
             $token = $_COOKIE['fittrack_remember'];
             $stmt = $conn->prepare("SELECT * FROM users WHERE remember_token = ?");
             $stmt->execute([$token]);

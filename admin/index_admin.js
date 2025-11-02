@@ -12,12 +12,27 @@ function loadAdminSection(section) {
         default: sectionFile = 'section/dashboard.php';
     }
 
+    // ✅ CHECK AND UPDATE EXPIRED MEMBERSHIPS FIRST (BEFORE LOADING SECTION)
+    fetch('../api/update_expired_memberships.php')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                console.log('✅ Membership status check:', {
+                    expired: data.expired_memberships,
+                    users_updated: data.users_updated
+                });
+            }
+        })
+        .catch(error => {
+            console.error('❌ Error checking expired memberships:', error);
+        });
+
     fetch(sectionFile)
         .then(response => response.text())
         .then(html => {
             const mainContent = document.getElementById('admin-main-content');
             mainContent.innerHTML = html;
-            
+
             // REMOVE aria-hidden to fix accessibility warning
             mainContent.removeAttribute('aria-hidden');
 
@@ -46,7 +61,7 @@ function loadAdminSection(section) {
                 const script = document.createElement('script');
                 script.src = 'section/script/members.js';
                 script.id = 'members-js';
-                script.onload = function() {
+                script.onload = function () {
                     if (typeof window.initMembersEvents === 'function') {
                         window.initMembersEvents();
                     }
@@ -62,7 +77,7 @@ function loadAdminSection(section) {
                 const script = document.createElement('script');
                 script.src = 'section/script/payments.js';
                 script.id = 'payments-js';
-                script.onload = function() {
+                script.onload = function () {
                     if (typeof window.initPaymentsPage === 'function') {
                         window.initPaymentsPage();
                     }
@@ -78,7 +93,7 @@ function loadAdminSection(section) {
                 const script = document.createElement('script');
                 script.src = 'section/script/plans.js';
                 script.id = 'plans-js';
-                script.onload = function() {
+                script.onload = function () {
                     if (typeof window.initPlansPage === 'function') {
                         window.initPlansPage();
                     }
@@ -87,20 +102,21 @@ function loadAdminSection(section) {
             }
 
             // ATTENDANCE
-if (section === 'attendance') {
-    const oldScript = document.getElementById('attendance-js');
-    if (oldScript) oldScript.remove();
+            if (section === 'attendance') {
+                const oldScript = document.getElementById('attendance-js');
+                if (oldScript) oldScript.remove();
 
-    const script = document.createElement('script');
-    script.src = 'section/script/attendance.js';
-    script.id = 'attendance-js';
-    script.onload = function() {
-        if (typeof window.initAttendancePage === 'function') {
-            window.initAttendancePage();
-        }
-    };
-    document.body.appendChild(script);
-}
+                const script = document.createElement('script');
+                script.src = 'section/script/attendance.js';
+                script.id = 'attendance-js';
+                script.onload = function () {
+                    if (typeof window.initAttendancePage === 'function') {
+                        window.initAttendancePage();
+                    }
+                };
+                document.body.appendChild(script);
+            }
+
             // REPORTS
             if (section === 'reports') {
                 const oldScript = document.getElementById('reports-js');
@@ -109,7 +125,7 @@ if (section === 'attendance') {
                 const script = document.createElement('script');
                 script.src = 'section/script/reports.js';
                 script.id = 'reports-js';
-                script.onload = function() {
+                script.onload = function () {
                     if (typeof window.initReportsPage === 'function') {
                         window.initReportsPage();
                     }
@@ -125,7 +141,7 @@ if (section === 'attendance') {
                 const script = document.createElement('script');
                 script.src = 'section/script/settings.js';
                 script.id = 'settings-js';
-                script.onload = function() {
+                script.onload = function () {
                     if (typeof window.initSettingsPage === 'function') {
                         window.initSettingsPage();
                     }

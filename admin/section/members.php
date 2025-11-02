@@ -24,7 +24,7 @@ try {
             break;
     }
 
-    // Fetch all members with their membership details
+    // ✅ FIXED: Get only the LATEST membership for each user
     $membersQuery = "
         SELECT 
             u.id,
@@ -48,9 +48,25 @@ try {
             p.status as payment_status,
             DATEDIFF(m.end_date, CURDATE()) as days_remaining
         FROM users u
-        LEFT JOIN memberships m ON u.id = m.user_id
+        LEFT JOIN (
+            SELECT m1.*
+            FROM memberships m1
+            INNER JOIN (
+                SELECT user_id, MAX(id) as max_id
+                FROM memberships
+                GROUP BY user_id
+            ) m2 ON m1.user_id = m2.user_id AND m1.id = m2.max_id
+        ) m ON u.id = m.user_id
         LEFT JOIN membership_plans mp ON m.plan_id = mp.id
-        LEFT JOIN payments p ON m.id = p.membership_id
+        LEFT JOIN (
+            SELECT p1.*
+            FROM payments p1
+            INNER JOIN (
+                SELECT membership_id, MAX(id) as max_id
+                FROM payments
+                GROUP BY membership_id
+            ) p2 ON p1.membership_id = p2.membership_id AND p1.id = p2.max_id
+        ) p ON m.id = p.membership_id
         $whereClause
         ORDER BY u.created_at DESC
     ";
@@ -62,7 +78,16 @@ try {
     $totalMembers = $conn->query("SELECT COUNT(*) FROM users WHERE role = 'member'")->fetchColumn();
     $activeMembers = $conn->query("SELECT COUNT(*) FROM users WHERE role = 'member' AND status = 'active'")->fetchColumn();
     $pendingMembers = $conn->query("SELECT COUNT(*) FROM users WHERE role = 'member' AND status = 'pending'")->fetchColumn();
-    $expiredMemberships = $conn->query("SELECT COUNT(*) FROM memberships WHERE status = 'expired'")->fetchColumn();
+    $expiredMemberships = $conn->query("
+        SELECT COUNT(DISTINCT m.user_id) 
+        FROM memberships m
+        INNER JOIN (
+            SELECT user_id, MAX(id) as max_id
+            FROM memberships
+            GROUP BY user_id
+        ) latest ON m.user_id = latest.user_id AND m.id = latest.max_id
+        WHERE m.status = 'expired'
+    ")->fetchColumn();
 
     error_log("Stats - Total: $totalMembers | Active: $activeMembers | Pending: $pendingMembers | Expired: $expiredMemberships");
 
